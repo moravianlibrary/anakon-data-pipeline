@@ -21,7 +21,8 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ${#ARGS[@]} -eq 0 ]]; then
-  ./gradlew run -q --args="--help"
+  [ -f "./gradlew" ] && ./gradlew -q clean build
+  java -jar build/libs/anakon-data-pipeline-1.0.jar --help
   exit 0
 fi
 
@@ -164,4 +165,5 @@ done
 # Execute
 # -----------------------------
 #echo "--> Executing: ${FINAL_ARGS[*]}"
-./gradlew run -q --args="${FINAL_ARGS[*]}"
+[ -f "./gradlew" ] && ./gradlew -q clean build
+java -jar build/libs/anakon-data-pipeline-1.0.jar "${FINAL_ARGS[*]}"

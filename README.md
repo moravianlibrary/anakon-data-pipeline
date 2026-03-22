@@ -67,7 +67,7 @@ If you are developing or debugging, you can run the Java application directly:
 
 ```bash
 ./gradlew build
-java -jar build/libs/anakon-data-pipeline-1.0-SNAPSHOT.jar index local --base=MZK01 --library=mzk --input=./data/file.iso --config=src/main/resources/config.properties
+java -jar build/libs/anakon-data-pipeline-1.0.jar index local --base=MZK01 --library=mzk --input=./data/file.iso --config=src/main/resources/config.properties
 ```
 
 ### Option 2: The CLI Wrapper (`./run.sh`)

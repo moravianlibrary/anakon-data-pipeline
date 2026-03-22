@@ -24,6 +24,8 @@ public class AnakonCli implements Runnable {
     }
 
     public static void main(String[] args) {
+        System.setProperty("slf4j.internal.verbosity", "WARN");
+
         CommandLine cmd = new CommandLine(new AnakonCli());
         cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
 

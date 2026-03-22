@@ -4,15 +4,26 @@ plugins {
 }
 
 group = 'cz.trinera.anakon.data_importer'
-version = '1.0-SNAPSHOT'
+version = '1.0'
 
 application {
     mainClass = 'cz.trinera.anakon.data_importer.cli.AnakonCli'
-    applicationDefaultJvmArgs = ["-Dslf4j.internal.verbosity=WARN"]
 }
 
 repositories {
     mavenCentral()
+}
+
+jar {
+    manifest {
+        attributes(
+                'Main-Class': application.mainClass
+        )
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 dependencies {
