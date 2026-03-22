@@ -4,6 +4,7 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
+import cz.trinera.anakon.data_importer.Utils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
 
@@ -22,13 +23,15 @@ public class ElasticDeleter implements Closeable, Flushable {
 
     private final ElasticsearchClient esClient;
     private final String indexName;
+    private final Utils.SyncCounter counter;
 
     private final List<String> buffer = new ArrayList<>();
     private long batchByteSize = 0L;
 
-    public ElasticDeleter(ElasticsearchClient esClient, String indexName) {
+    public ElasticDeleter(ElasticsearchClient esClient, String indexName, Utils.SyncCounter counter) {
         this.esClient = esClient;
         this.indexName = indexName;
+        this.counter = counter;
     }
 
     public void deleteById(String id) throws IOException {
@@ -81,13 +84,11 @@ public class ElasticDeleter implements Closeable, Flushable {
         long created = successCounts.getOrDefault("created", 0L);
         long updated = successCounts.getOrDefault("updated", 0L);
         long deleted = successCounts.getOrDefault("deleted", 0L);
+        counter.add(items, created, updated, deleted);
 
         if (errorCount > 0) {
             log.warn("Batch complete with {} errors out of {}. Created: {}, Updated: {}, Deleted: {}",
                     errorCount, items, created, updated, deleted);
-        } else {
-            log.info("Batch fully successful for {} items. Created: {}, Updated: {}, Deleted: {}",
-                    items, created, updated, deleted);
         }
     }
 

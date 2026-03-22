@@ -35,8 +35,9 @@ public class IndexDeleteCommand implements Callable<Integer> {
 
         Properties properties = Utils.loadProperties(parent.configFile);
         ElasticsearchClient elasticClient = Utils.createElasticClient(properties, new ObjectMapper());
+        Utils.SyncCounter syncCounter = new Utils.SyncCounter();
 
-        try (ElasticDeleter elasticDeleter = new ElasticDeleter(elasticClient, properties.getProperty("es.index"))) {
+        try (ElasticDeleter elasticDeleter = new ElasticDeleter(elasticClient, properties.getProperty("es.index"), syncCounter)) {
             MarcDeleter marcDeleter = new MarcDeleter(elasticDeleter, parent.libraryId, parent.baseId);
 
             if (Files.isDirectory(inputPath)) {
@@ -44,9 +45,10 @@ public class IndexDeleteCommand implements Callable<Integer> {
             } else {
                 marcDeleter.processFile(inputPath);
             }
+        } finally {
+            syncCounter.logFinalSummary(log);
+            Utils.stopElasticsearchClient(elasticClient);
         }
-
-        Utils.stopElasticsearchClient(elasticClient);
 
         return ExitCode.OK;
     }
