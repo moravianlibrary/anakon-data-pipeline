@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'cz.trinera.anakon.data_importer'
+version = '1.0-SNAPSHOT'
+
+application {
+    mainClass = 'cz.trinera.anakon.data_importer.cli.AnakonCli'
+    applicationDefaultJvmArgs = ["-Dslf4j.internal.verbosity=WARN"]
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Marc
+    implementation 'org.xbib:marc:2.8.0'
+
+    // Elasticsearch Java Client
+    implementation 'co.elastic.clients:elasticsearch-java:8.12.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.1' // JSON processing
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.16.1'
+
+    // Logging
+    compileOnly 'org.projectlombok:lombok:1.18.42'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    implementation 'ch.qos.logback:logback-classic:1.5.13'
+
+    // Cli
+    implementation 'info.picocli:picocli:4.7.5'
+
+    // Gzip
+    implementation 'org.apache.commons:commons-compress:1.26.0'
+
+    // Tests
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation("org.assertj:assertj-core:3.27.7")
+}
+
+test {
+    useJUnitPlatform()
+}

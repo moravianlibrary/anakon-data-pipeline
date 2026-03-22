@@ -1,0 +1,253 @@
+{
+  "id": "mzk:MZK01:000000116",
+  "data": {
+    "library": "mzk",
+    "base": "MZK01",
+    "_import_source": "/records/000000116.json",
+    "_import_timestamp": "2026-03-10T18:14:17.355317Z",
+    "id": "mzk:MZK01:000000116",
+    "leader": "00000     0000000   000 ",
+    "cf_001": "000000116",
+    "cf_003": "CZ BrMZK",
+    "cf_005": "20200915083802.0",
+    "cf_007": "ta",
+    "cf_008": "950101s1991    xr     f            cze d",
+    "cf_FMT": "BK",
+    "df_015": [
+      {
+        "a": "cnb000059571"
+      }
+    ],
+    "df_020": [
+      {
+        "a": "80-7067-864-X",
+        "q": "(brož.)"
+      }
+    ],
+    "df_040": [
+      {
+        "a": "BOA001",
+        "b": "cze"
+      }
+    ],
+    "df_041": [
+      {
+        "ind_1": "_1",
+        "a": "cze",
+        "b": "[ger, rus]"
+      }
+    ],
+    "df_080": [
+      {
+        "ind_1": "_9",
+        "a": "808.2-56"
+      }
+    ],
+    "df_100": [
+      {
+        "ind_1": "_1",
+        "a": "Flídrová, Helena,",
+        "d": "1941-",
+        "7": "jk01031434",
+        "4": "aut"
+      }
+    ],
+    "df_245": [
+      {
+        "ind_1": "_1",
+        "ind_2": "_0",
+        "a": "Sociolingvistické a psycholingvistické aspekty dialogu a polylogu v ruštině /",
+        "c": "Helena Flídrová"
+      }
+    ],
+    "df_250": [
+      {
+        "a": "1. vyd."
+      }
+    ],
+    "df_260": [
+      {
+        "a": "Praha :",
+        "b": "Státní pedagogické nakladatelství,",
+        "c": "1991"
+      }
+    ],
+    "df_300": [
+      {
+        "a": "174 s."
+      }
+    ],
+    "df_490": [
+      {
+        "ind_1": "_1",
+        "a": "Acta Universitatis Palackianae Olomucensis. Facultas philosophica ;",
+        "v": "Suppl. 29/1989"
+      }
+    ],
+    "df_504": [
+      {
+        "a": "Obsahuje bibliografii"
+      }
+    ],
+    "df_546": [
+      {
+        "a": "Německé a ruské resumé"
+      }
+    ],
+    "df_830": [
+      {
+        "ind_2": "_0",
+        "a": "Acta Universitatis Palackianae Olomucensis.",
+        "p": "Facultas philosophica"
+      }
+    ],
+    "df_856": [
+      {
+        "ind_1": "_4",
+        "ind_2": "_1",
+        "u": "http://www.digitalniknihovna.cz/mzk/uuid/uuid:deae9440-7b66-11e2-b212-005056827e52",
+        "y": "Digitalizovaný dokument",
+        "x": "NDK"
+      }
+    ],
+    "df_910": [
+      {
+        "a": "BOA001",
+        "b": "2-0966.152"
+      }
+    ],
+    "df_964": [
+      {
+        "a": "Ruština - polylogy - dialogy"
+      }
+    ],
+    "df_SGG": [
+      {
+        "a": "0966.152"
+      }
+    ],
+    "df_CAT": [
+      {
+        "a": "9MATOEV",
+        "b": "00",
+        "c": "20030715",
+        "l": "MZK01",
+        "h": "0958"
+      },
+      {
+        "a": "PRACTO",
+        "c": "20090829",
+        "l": "MZK01",
+        "h": "1714"
+      },
+      {
+        "c": "20090829",
+        "l": "MZK01",
+        "h": "1801"
+      },
+      {
+        "c": "20100703",
+        "l": "MZK01",
+        "h": "1126"
+      },
+      {
+        "c": "20100703",
+        "l": "MZK01",
+        "h": "1324"
+      },
+      {
+        "c": "20100703",
+        "l": "MZK01",
+        "h": "1358"
+      },
+      {
+        "c": "20120803",
+        "l": "MZK01",
+        "h": "2200"
+      },
+      {
+        "a": "VERA",
+        "b": "50",
+        "c": "20200915",
+        "l": "MZK01",
+        "h": "0838"
+      },
+      {
+        "c": "20200916",
+        "l": "MZK01",
+        "h": "0426"
+      }
+    ],
+    "df_PRU": [
+      {
+        "a": "RetroR 980128 Za"
+      },
+      {
+        "a": "RetroX 060329 tauwev"
+      }
+    ],
+    "df_PST": [
+      {
+        "ind_1": "_2",
+        "a": "re20080317",
+        "b": "goldma"
+      }
+    ],
+    "df_V01": [
+      {
+        "ind_1": "_5",
+        "a": "cnb000059571"
+      }
+    ],
+    "df_B26": [
+      {
+        "ind_1": "_0",
+        "b": "Státní pedagogické nakladatelství,"
+      }
+    ],
+    "df_V49": [
+      {
+        "ind_1": "_0",
+        "a": "Acta Universitatis Palackianae Olomucensis. Facultas philosophica ;"
+      }
+    ],
+    "df_APR": [
+      {
+        "ind_1": "_U",
+        "a": "RetroR 980128 Za"
+      },
+      {
+        "ind_1": "_U",
+        "a": "RetroX 060329 tauwev"
+      }
+    ],
+    "df_B91": [
+      {
+        "ind_1": "_0",
+        "b": "2-0966.152"
+      }
+    ],
+    "df_Z30": [
+      {
+        "ind_2": "_1",
+        "l": "MZK01",
+        "L": "MZK01",
+        "m": "BOOK",
+        "1": "SK0",
+        "2": "SKL",
+        "o": "Sklad / do 1 hodiny",
+        "3": "2-0966.152",
+        "6": "2619905610",
+        "q": "19971104",
+        "5": "2619905610",
+        "8": "19971104",
+        "f": "96",
+        "s": "Jen do studovny",
+        "t": "20141007",
+        "u": "1439",
+        "w": "000000116",
+        "x": "000010"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+package cz.trinera.anakon.data_importer.cli;
+
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+
+import java.util.Map;
+
+import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIST;
+
+@Command(name = "anakon-data-importer",
+        mixinStandardHelpOptions = true,
+        version = "1.0",
+        description = "Tool for managing, splitting, and indexing Marc21 files.",
+        subcommands = {
+                SplitCommand.class,
+                IndexCommand.class,
+                DownloadCommand.class,
+        })
+public class AnakonCli implements Runnable {
+
+    @Override
+    public void run() {
+        CommandLine.usage(this, System.out);
+    }
+
+    public static void main(String[] args) {
+        CommandLine cmd = new CommandLine(new AnakonCli());
+        cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
+
+        int exitCode = cmd.execute(args);
+        System.exit(exitCode);
+    }
+
+    private static String buildCommandTree(CommandLine.Help help) {
+        StringBuilder sb = new StringBuilder();
+
+        for (Map.Entry<String, CommandLine> entry : help.commandSpec().subcommands().entrySet()) {
+            String cmdName = entry.getKey();
+            String cmdDesc = entry.getValue().getCommandSpec().usageMessage().description()[0];
+
+            sb.append(String.format("  %-10s %s\n", cmdName, cmdDesc));
+
+            Map<String, CommandLine> subSubCmds = entry.getValue().getSubcommands();
+            for (Map.Entry<String, CommandLine> subEntry : subSubCmds.entrySet()) {
+                String subName = subEntry.getKey();
+                String subDesc = subEntry.getValue().getCommandSpec().usageMessage().description()[0];
+
+                sb.append(String.format("    %-8s %s\n", subName, subDesc));
+            }
+        }
+        return sb.toString();
+    }
+}

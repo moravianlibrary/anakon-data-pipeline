@@ -1,0 +1,54 @@
+package cz.trinera.anakon.data_importer.cli.index;
+
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.trinera.anakon.data_importer.cli.IndexCommand;
+import cz.trinera.anakon.data_importer.marc.MarcDeleter;
+import cz.trinera.anakon.data_importer.Utils;
+import cz.trinera.anakon.data_importer.infra.elastic.ElasticDeleter;
+import lombok.extern.slf4j.Slf4j;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.ExitCode;
+import picocli.CommandLine.Mixin;
+import picocli.CommandLine.Option;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import java.util.concurrent.Callable;
+
+@Slf4j
+@Command(name = "delete",
+        description = "Delete M21 records from Elastic using file or directories.",
+        mixinStandardHelpOptions = true)
+public class IndexDeleteCommand implements Callable<Integer> {
+
+    @Mixin
+    private IndexCommand.SharedOptions parent;
+
+    @Option(names = {"-i", "--input"}, required = true, description = "Input file or directory")
+    public Path inputPath;
+
+    @Override
+    public Integer call() throws Exception {
+        log.info("Deleting {} for library {} and base {}", inputPath, parent.libraryId, parent.baseId);
+
+        Properties properties = Utils.loadProperties(parent.configFile);
+        ElasticsearchClient elasticClient = Utils.createElasticClient(properties, new ObjectMapper());
+
+        try (ElasticDeleter elasticDeleter = new ElasticDeleter(elasticClient, properties.getProperty("es.index"))) {
+            MarcDeleter marcDeleter = new MarcDeleter(elasticDeleter, parent.libraryId, parent.baseId);
+
+            if (Files.isDirectory(inputPath)) {
+                marcDeleter.processDir(inputPath);
+            } else {
+                marcDeleter.processFile(inputPath);
+            }
+        }
+
+        Utils.stopElasticsearchClient(elasticClient);
+
+        return ExitCode.OK;
+    }
+
+}
