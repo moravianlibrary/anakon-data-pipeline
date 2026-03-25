@@ -18,20 +18,17 @@ public class MarcElasticMapper {
 
     private final Set<String> additionalControlFields;
 
-    private final MarcElasticAutoFixer autoFixer;
-
     public MarcElasticMapper(String library, String base, Set<String> additionalControlFields, MarcElasticAutoFixer autoFixer) {
         this.library = library;
         this.base = base;
         this.additionalControlFields = additionalControlFields;
-        this.autoFixer = autoFixer;
     }
 
     public ElasticDocument toDocument(MarcRecord record, String source) {
         String recordId = Utils.extractRecordId(record);
 
         Map<String, String> controlFields = new LinkedHashMap<>();
-        Map<String, List<Map<String, String>>> dataFields = new LinkedHashMap<>();
+        Map<String, List<Map<String, ?>>> dataFields = new LinkedHashMap<>();
         Map<String, List<Map<String, String>>> errorFields = new LinkedHashMap<>();
 
         for (MarcField field : record.getFields()) {
@@ -80,15 +77,10 @@ public class MarcElasticMapper {
     // Data field mapping
     // -----------------------
 
-    private void mapDataField(MarcField field, Map<String, List<Map<String, String>>> dataFields, Map<String, List<Map<String, String>>> errorFields) {
+    private void mapDataField(MarcField field, Map<String, List<Map<String, ?>>> dataFields, Map<String, List<Map<String, String>>> errorFields) {
         String dfKey = "df_" + field.getTag();
 
-        boolean fixed = autoFixer.tryFix(field, dataFields);
-        if (fixed) {
-            log.warn("Auto-fixed invalid field '{}': {}", field.getTag(), field);
-        }
-
-        if (!field.isValid() && !fixed) {
+        if (!field.isValid()) {
             log.warn("Could not map invalid field '{}': {}", field.getTag(), field);
             Map<String, String> errors = field.getSubfields().stream()
                     .collect(Collectors.toMap(
@@ -100,20 +92,20 @@ public class MarcElasticMapper {
             return;
         }
 
-        Map<String, String> out = new LinkedHashMap<>();
-
+        Map<String, String> ind = new LinkedHashMap<>();
         // Indicators
         String indicator = field.getIndicator();
         if (indicator != null) {
             char[] indicators = indicator.toCharArray();
             for (int i = 0; i < indicators.length; i++) {
                 if (indicators[i] != ' ') {
-                    out.put("ind_" + (i + 1), "_" + indicators[i]);
+                    ind.put("ind_" + (i + 1), "_" + indicators[i]);
                 }
             }
         }
 
         // Subfields
+        Map<String, List<String>> df = new LinkedHashMap<>();
         for (MarcField.Subfield subfield : field.getSubfields()) {
             String subfieldId = subfield.getId();
 
@@ -129,20 +121,15 @@ public class MarcElasticMapper {
                 continue;
             }
 
-            // check if duplicate
-            if (out.containsKey(subfieldId)) {
-                log.info("Duplicate subfield id '{}': {}", subfieldId, field);
-                subfieldId += "_dup";
-                errorFields.computeIfAbsent(dfKey, _ -> new ArrayList<>()).add(Map.of(subfieldId, subfield.getValue()));
-                continue;
-            }
-
-            out.put(subfieldId, subfield.getValue());
+            df.computeIfAbsent(subfieldId, _ -> new ArrayList<>()).add(subfield.getValue());
         }
 
-        if (!out.isEmpty()) {
-            dataFields.computeIfAbsent(dfKey, _ -> new ArrayList<>())
-                    .add(out);
+        if (!df.isEmpty()) {
+            List<Map<String, ?>> values = dataFields.computeIfAbsent(dfKey, _ -> new ArrayList<>());
+            values.add(df);
+            if (!ind.isEmpty()){
+                values.add(ind);
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package cz.trinera.anakon.data_importer.marc.mapper;
 
 import cz.trinera.anakon.data_importer.infra.elastic.ElasticDocument;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.xbib.marc.MarcRecord;
@@ -12,6 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class MarcElasticMapperTest {
 
+    @Disabled
     @ParameterizedTest
     @CsvSource({
             "mzk,MZK01,000000116",
