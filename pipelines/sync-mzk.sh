@@ -68,6 +68,7 @@ echo " Mode:      $MODE"
 echo " Base Dir:  $BASE_DIR"
 echo " Config:    $CONFIG_FILE"
 echo " Profiles:  ${PROFILES[*]}"
+echo " Date:      $(date)"
 echo "=========================================="
 
 # Ensure base directory exists

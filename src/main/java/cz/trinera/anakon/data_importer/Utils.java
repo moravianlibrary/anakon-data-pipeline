@@ -112,6 +112,11 @@ public class Utils {
             log.info("Elasticsearch sync complete for {} total items. Created: {}, Updated: {}, Deleted: {}",
                     totalItems.get(), totalCreated.get(), totalUpdated.get(), totalDeleted.get());
         }
+
+        public void printFinalSummary() {
+            System.out.printf("Elasticsearch sync complete for %s total items. Created: %s, Updated: %s, Deleted: %s%n",
+                    totalItems.get(), totalCreated.get(), totalUpdated.get(), totalDeleted.get());
+        }
     }
 
 }

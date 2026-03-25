@@ -64,6 +64,7 @@ public class IndexAlephCommand implements Callable<Integer> {
             }
         } finally {
             syncCounter.logFinalSummary(log);
+            syncCounter.printFinalSummary();
             Utils.stopElasticsearchClient(elasticClient);
         }
 

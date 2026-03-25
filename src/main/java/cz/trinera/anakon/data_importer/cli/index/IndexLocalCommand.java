@@ -60,6 +60,7 @@ public class IndexLocalCommand implements Callable<Integer> {
             }
         } finally {
             syncCounter.logFinalSummary(log);
+            syncCounter.printFinalSummary();
             Utils.stopElasticsearchClient(elasticClient);
         }
 

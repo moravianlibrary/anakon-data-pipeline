@@ -3,6 +3,7 @@ set -euo pipefail
 
 PROFILE=""
 ARGS=()
+JAVA="java"
 
 # -----------------------------
 # Parse wrapper arguments
@@ -22,7 +23,7 @@ done
 
 if [[ ${#ARGS[@]} -eq 0 ]]; then
   [ -f "./gradlew" ] && ./gradlew -q clean build
-  java -jar build/libs/anakon-data-pipeline-1.0.jar --help
+  $JAVA -jar build/libs/anakon-data-pipeline-1.0.jar --help
   exit 0
 fi
 
@@ -166,4 +167,4 @@ done
 # -----------------------------
 #echo "--> Executing: ${FINAL_ARGS[*]}"
 [ -f "./gradlew" ] && ./gradlew -q clean build
-java -jar build/libs/anakon-data-pipeline-1.0.jar "${FINAL_ARGS[*]}"
+$JAVA -jar build/libs/anakon-data-pipeline-1.0.jar ${FINAL_ARGS[*]}
