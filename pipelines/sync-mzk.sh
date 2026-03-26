@@ -7,6 +7,7 @@ set -euo pipefail
 MODE="update"
 SKIP_DOWNLOAD=false
 TARGET_PROFILE=""
+USE_DATE_SUFFIX=true
 DATE_SUFFIX=$(date +"%d-%m-%Y")
 BASE_DIR=""
 CONFIG_FILE="src/main/resources/config.properties"
@@ -15,19 +16,31 @@ DATE_PARAM=""
 # Hardcoded list of all libraries
 ALL_PROFILES=("czt01" "sbp01" "mzk01" "mzk03")
 
+# Helper
+format_date() {
+  local val=$1  # e.g., "1" (for days ago) or "2026-03-26"
+  if date -v-1d >/dev/null 2>&1; then
+    # macOS (BSD)
+    [[ "$val" =~ ^[0-9]+$ ]] && date -v-"$val"d +"%d-%m-%Y" || date -j -f "%Y-%m-%d" "$val" +"%d-%m-%Y"
+  else
+    # Linux (GNU)
+    [[ "$val" =~ ^[0-9]+$ ]] && date -d "$val days ago" +"%d-%m-%Y" || date -d "$val" +"%d-%m-%Y"
+  fi
+}
+
 # ==========================================
 # Argument Parsing
 # ==========================================
 while [[ $# -gt 0 ]]; do
   case $1 in
-    -p|--profile) TARGET_PROFILE="$2"; shift 2 ;;
+    -p|--profile)    TARGET_PROFILE="$2"; shift 2 ;;
     --skip-download) SKIP_DOWNLOAD=true; shift ;;
-    --full) MODE="full"; shift ;;
-    --base-dir) BASE_DIR="$2"; shift 2 ;;
-    -c|--config) CONFIG_FILE="$2"; shift 2 ;;
-    -y|--yesterday) DATE_PARAM="--yesterday"; shift ;;
-    -d|--date) DATE_PARAM="--date=$2"; shift 2 ;;
-    --days-ago) DATE_PARAM="--days-ago=$2"; shift 2 ;;
+    --full)          MODE="full"; shift ;;
+    --base-dir)      BASE_DIR="$2"; shift 2 ;;
+    -c|--config)     CONFIG_FILE="$2"; shift 2 ;;
+    -y|--yesterday)  DATE_PARAM="-y";            DATE_SUFFIX=$(format_date 1);    shift ;;
+    -d|--date)       DATE_PARAM="-d $2";         DATE_SUFFIX=$(format_date "$2"); shift 2 ;;
+    --days-ago)      DATE_PARAM="--days-ago $2"; DATE_SUFFIX=$(format_date "$2"); shift 2 ;;
     -h|--help)
       echo "Usage: $0 [OPTIONS]"
       echo "  -p, --profile <name>   Run only for a specific library (e.g., mzk01)"
@@ -49,8 +62,10 @@ done
 # ==========================================
 if [[ -n "$BASE_DIR" ]]; then
   BASE_DIR="$BASE_DIR"
-else
+elif [[ "$USE_DATE_SUFFIX" == true ]]; then
   BASE_DIR="./data/download/${MODE}-${DATE_SUFFIX}"
+else
+  BASE_DIR="./data/download/${MODE}"
 fi
 
 # ==========================================
@@ -68,7 +83,8 @@ echo " Mode:      $MODE"
 echo " Base Dir:  $BASE_DIR"
 echo " Config:    $CONFIG_FILE"
 echo " Profiles:  ${PROFILES[*]}"
-echo " Date:      $(date)"
+echo " Today:     $(date)"
+echo " Date:      $DATE_SUFFIX"
 echo "=========================================="
 
 # Ensure base directory exists

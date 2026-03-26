@@ -97,6 +97,10 @@ public class Main {
     }
 
     static void run(TestCase testCase) throws Exception {
+
+        runIndex(new TestCase("sbp01", "sbp01", "SBP01", null, Path.of("data/download/full-25-03-2026/sbp01all.iso"), StandardCharsets.UTF_8, 0));
+
+        /*
         if (false)
             runSplit(testCase);
 
@@ -105,6 +109,8 @@ public class Main {
 
         if (false)
             indexAleph(testCase, "AUT");
+
+         */
 
         //if (false)
         //    deleteLibrary("mzk");
@@ -134,7 +140,7 @@ public class Main {
                 "local",
                 "-l", testCase.library,
                 "-b", testCase.base,
-                "-c", "config.properties",
+                "-c", "src/main/resources/config.properties",
                 "-i", testCase.outputPath.toString()
         );
     }

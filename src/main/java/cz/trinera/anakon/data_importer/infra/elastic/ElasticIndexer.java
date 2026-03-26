@@ -7,9 +7,14 @@ import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.trinera.anakon.data_importer.Utils;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
-import java.io.*;
-import java.util.*;
+import java.io.Closeable;
+import java.io.Flushable;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -44,14 +49,21 @@ public class ElasticIndexer implements Closeable, Flushable {
 
     @Override
     public void flush() throws IOException {
-        log.info("Flushing batch of {} documents", buffer.size());
+        String recordId = MDC.get("record");
+        try (var _ = MDC.putCloseable("record", null)) {
 
-        if (!buffer.isEmpty()) {
-            sendToElastic(buildIndexRequest(buffer), buffer.size());
+            log.info("Flushing batch of {} documents", buffer.size());
+
+            if (!buffer.isEmpty()) {
+                sendToElastic(buildIndexRequest(buffer), buffer.size());
+            }
+
+            buffer.clear();
+            batchByteSize = 0;
+
+        } finally {
+            MDC.put("record", recordId);
         }
-
-        buffer.clear();
-        batchByteSize = 0;
     }
 
     private BulkRequest.Builder buildIndexRequest(List<ElasticDocument> documents) {
@@ -61,7 +73,7 @@ public class ElasticIndexer implements Closeable, Flushable {
                     .index(idx -> idx
                             .index(indexName)
                             .id(document.id())
-                            .document(document.data()))
+                            .document(document.fields()))
             );
         }
         return br;

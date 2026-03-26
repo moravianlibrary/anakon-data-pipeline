@@ -1,17 +1,9 @@
 package cz.trinera.anakon.data_importer.marc.mapper;
 
-import cz.trinera.anakon.data_importer.infra.elastic.ElasticDocument;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.xbib.marc.MarcRecord;
-
-import java.io.IOException;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 class MarcElasticMapperTest {
+
+    /*
+    TODO: make this work
 
     @Disabled
     @ParameterizedTest
@@ -28,8 +20,7 @@ class MarcElasticMapperTest {
 
     private static void checkToDocument(String source, String library, String base, String snapshotFile) throws IOException {
         MarcRecord marcRecord = Utils.readRecordFromFile(source);
-        MarcElasticAutoFixer autoFixer = new MarcElasticAutoFixer(library, base);
-        MarcElasticMapper mapper = new MarcElasticMapper(library, base, Set.of("FMT"), autoFixer);
+        MarcElasticMapper mapper = new MarcElasticMapper(library, base, Set.of("FMT"));
 
         ElasticDocument document = mapper.toDocument(marcRecord, source);
 
@@ -40,4 +31,6 @@ class MarcElasticMapperTest {
                 .ignoringFields("_import_timestamp")
                 .isEqualTo(expected.data());
     }
+     */
+
 }

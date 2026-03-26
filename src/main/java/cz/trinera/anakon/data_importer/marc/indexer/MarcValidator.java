@@ -2,10 +2,14 @@ package cz.trinera.anakon.data_importer.marc.indexer;
 
 import lombok.extern.slf4j.Slf4j;
 import org.xbib.marc.MarcField;
+import org.xbib.marc.MarcFieldValidator;
 import org.xbib.marc.MarcRecord;
+import org.xbib.marc.StrictMarcFieldValidator;
 
 @Slf4j
 public class MarcValidator {
+
+    MarcFieldValidator validator =  new StrictMarcFieldValidator();
 
     public boolean isValid(MarcRecord record) {
         boolean isValid = true;
@@ -38,6 +42,11 @@ public class MarcValidator {
         }
 
         return isValid;
+    }
+
+    public boolean isSubfieldIdValid(String subfieldId) {
+        return validator.isSubfieldIdValid(subfieldId)
+                && subfieldId.charAt(0) != ' ';
     }
 
 }

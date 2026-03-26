@@ -4,6 +4,7 @@ import cz.trinera.anakon.data_importer.Utils;
 import cz.trinera.anakon.data_importer.marc.MarcRecordListener;
 import cz.trinera.anakon.data_importer.marc.split.MarcExtendedContentHandler;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.xbib.marc.Marc;
 import org.xbib.marc.xml.MarcContentHandler;
 
@@ -42,9 +43,11 @@ public class MarcIndexer {
         log.info("Processing file {}", inputFile);
 
         MarcContentHandler handler = new MarcContentHandler()
-                .setMarcRecordListener((MarcRecordListener) record ->
-                        recordIndexer.processRecord(record, inputFile.getFileName().toString())
-                );
+                .setMarcRecordListener((MarcRecordListener) record -> {
+                    try (var _ = MDC.putCloseable("record", Utils.extractRecordId(record))) {
+                        recordIndexer.processRecord(record, inputFile.getFileName().toString());
+                    }
+                });
 
         if (Utils.isXmlFile(inputFile)) {
             indexXmlFile(inputFile, handler);
