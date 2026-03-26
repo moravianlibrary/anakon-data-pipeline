@@ -38,7 +38,6 @@ if [[ -n "$PROFILE" ]]; then
     exit 1
   fi
 
-  # shellcheck disable=SC1090
   source "$PROFILE_FILE"
 fi
 
@@ -64,7 +63,7 @@ case "$COMMAND" in
   split)
     [[ -n "${SPLIT_INPUT:-}" ]]   && DEFAULT_ARGS+=("--input=$SPLIT_INPUT")
     [[ -n "${SPLIT_OUTPUT:-}" ]]  && DEFAULT_ARGS+=("--output=$SPLIT_OUTPUT")
-    [[ -n "${SPLIT_RECORDS:-}" ]] && DEFAULT_ARGS+=("--records=$SPLIT_RECORDS")
+    [[ -n "${RECORDS_PER_SPLIT:-}" ]] && DEFAULT_ARGS+=("--records=$RECORDS_PER_SPLIT")
     ;;
 
   "index aleph")
