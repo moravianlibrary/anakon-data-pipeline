@@ -42,16 +42,21 @@ public class DownloadCommand implements Callable<Integer> {
     public boolean isFull;
 
     @Override
-    public Integer call() throws Exception {
+    public Integer call() {
         log.info("Downloading to {}...", outputPath);
 
         MzkHttpClient httpClient = new MzkHttpClient();
         MzkDownloader mzkDownloader = new MzkDownloader(httpClient);
 
-        if (isFull) {
-            mzkDownloader.downloadFull(outputPath, getDate());
-        } else {
-            mzkDownloader.downloadUpdate(outputPath, getDate());
+        try {
+            if (isFull) {
+                mzkDownloader.downloadFull(outputPath, getDate());
+            } else {
+                mzkDownloader.downloadUpdate(outputPath, getDate());
+            }
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+            return ExitCode.USAGE;
         }
 
         return ExitCode.OK;

@@ -52,9 +52,17 @@ public class MzkHttpClient {
         HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
 
         if (response.statusCode() != 200) {
-            throw new RuntimeException("HTTP Error " + response.statusCode());
+            try (InputStream body = response.body()) {
+                throw new RuntimeException("HTTP request to " + url + " failed with status code " + response.statusCode() + "\nBody: " + new String(body.readAllBytes()));
+            }
         }
         return response.body();
+    }
+
+    public static class NotFoundException extends RuntimeException {
+        public NotFoundException(String message) {
+            super(message);
+        }
     }
 
 }
