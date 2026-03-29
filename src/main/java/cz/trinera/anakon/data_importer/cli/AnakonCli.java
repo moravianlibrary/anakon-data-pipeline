@@ -1,8 +1,10 @@
 package cz.trinera.anakon.data_importer.cli;
 
+import cz.trinera.anakon.data_importer.Utils;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 
+import java.time.Duration;
 import java.util.Map;
 
 import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIST;
@@ -25,11 +27,13 @@ public class AnakonCli implements Runnable {
 
     public static void main(String[] args) {
         System.setProperty("slf4j.internal.verbosity", "WARN");
+        long startTime = System.nanoTime();
 
         CommandLine cmd = new CommandLine(new AnakonCli());
         cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
-
         int exitCode = cmd.execute(args);
+
+        System.out.printf("Execution took %s\n", Utils.toHumanReadable(Duration.ofNanos(System.nanoTime() - startTime)));
         System.exit(exitCode);
     }
 

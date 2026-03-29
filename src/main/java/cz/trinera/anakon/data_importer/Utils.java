@@ -5,7 +5,6 @@ import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
@@ -15,12 +14,13 @@ import org.slf4j.Logger;
 import org.xbib.marc.MarcField;
 import org.xbib.marc.MarcRecord;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicLong;
@@ -93,6 +93,15 @@ public class Utils {
 
     public static String makeId(String library, String base, String externalId) {
         return library + ":" + base + ":" + externalId;
+    }
+
+    public static String toHumanReadable(Duration duration) {
+        List<String> parts = new ArrayList<>();
+        if (duration.toHoursPart() > 0)   parts.add(duration.toHoursPart() + "h");
+        if (duration.toMinutesPart() > 0) parts.add(duration.toMinutesPart() + "m");
+        if (duration.toSecondsPart() > 0) parts.add(duration.toSecondsPart() + "s");
+        if (duration.toMillisPart() > 0)  parts.add(duration.toMillisPart() + "ms");
+        return parts.isEmpty() ? "0ms" : String.join(" ", parts);
     }
 
     public static class SyncCounter {
