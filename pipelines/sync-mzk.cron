@@ -1,5 +1,0 @@
-# 1. WEEKLY FULL SYNC: Run every Monday at 01:00 AM
-0 1 * * 1 cd /absolute/path/to/your/project && mkdir logs && ./pipeline/sync.sh --full --config src/main/resources/config.properties >> ./logs/sync-mzk.log 2>&1
-
-# 2. DAILY UPDATE: Run every day at 09:00 AM
-0 9 * * * cd /absolute/path/to/your/project && mkdir logs && ./pipeline/sync.sh --config src/main/resources/config.properties >> ./logs/sync-mzk.log 2>&1
