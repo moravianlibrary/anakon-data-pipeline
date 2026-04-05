@@ -9,6 +9,7 @@ services:
       - ELASTIC_PASSWORD=heslo
       - discovery.type=single-node
       - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms4g -Xmx4g"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:9200" ]
       interval: 10s
@@ -21,49 +22,18 @@ services:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
     ports:
       - 5601:5601
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
 
   es-init:
     image: curlimages/curl:8.5.0
     depends_on:
       elasticsearch:
         condition: service_healthy
+    volumes:
+      - ./index-settings.json:/opt/index-settings.json:ro
     command: >
-      sh -c 'curl -X PUT "http://elasticsearch:9200/_index_template/default-template" 
-      -H "Content-Type: application/json" 
-      -d "{
-        \"index_patterns\": [\"*\"],
-        \"priority\": 500,
-        \"template\": {
-          \"settings\": {
-            \"index.mapping.total_fields.limit\": 10000,
-            \"analysis\": {
-              \"analyzer\": {
-                \"folding_analyzer\": {
-                  \"type\": \"custom\",
-                  \"tokenizer\": \"standard\",
-                  \"filter\": [\"lowercase\", \"asciifolding\"]
-                }
-              }
-            }
-          },
-          \"mappings\": {
-            \"dynamic_templates\": [
-              {
-                \"strings_as_folded_text\": {
-                  \"match_mapping_type\": \"string\",
-                  \"mapping\": {
-                    \"type\": \"text\",
-                    \"analyzer\": \"folding_analyzer\",
-                    \"fields\": {
-                      \"keyword\": {
-                        \"type\": \"keyword\",
-                        \"ignore_above\": 256
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        }
-      }"'
+      sh -c 'curl -X PUT "http://elasticsearch:9200/anakon_test"
+      -H "Content-Type: application/json"
+      --data-binary @/opt/index-settings.json'

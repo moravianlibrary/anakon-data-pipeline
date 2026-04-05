@@ -1,0 +1,79 @@
+{
+  "settings": {
+    "index.mapping": {
+      "total_fields.limit": 15000,
+      "nested_fields.limit": 15000
+    },
+    "analysis": {
+      "analyzer": {
+        "exact": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": []
+        },
+        "case_insensitive": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": ["lowercase"]
+        },
+        "diacritics_insensitive": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": ["asciifolding"]
+        },
+        "full": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": ["lowercase", "asciifolding"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic_templates": [
+      {
+        "df_objects_as_nested": {
+          "match": "df_*",
+          "match_mapping_type": "object",
+          "mapping": {
+            "type": "nested"
+          }
+        }
+      },
+      {
+        "strings_inside_df_nested_objects": {
+          "path_match": "df_*.*",
+          "path_unmatch": "df_*.ind*",
+          "mapping": {
+            "type": "text",
+            "copy_to": "_all_df",
+            "analyzer": "standard",
+            "fields": {
+              "keyword": { "type": "keyword" },
+              "exact": { "type": "text", "analyzer": "exact" },
+              "case_insensitive": { "type": "text", "analyzer": "case_insensitive" },
+              "diacritics_insensitive": { "type": "text", "analyzer": "diacritics_insensitive" },
+              "full": { "type": "text", "analyzer": "full" }
+            }
+          }
+        }
+      },
+      {
+        "_all_df_field": {
+          "path_match": "_all_df",
+          "mapping": {
+            "type": "text",
+            "analyzer": "standard",
+            "fields": {
+              "keyword": { "type": "keyword" },
+              "exact": { "type": "text", "analyzer": "exact" },
+              "case_insensitive": { "type": "text", "analyzer": "case_insensitive" },
+              "diacritics_insensitive": { "type": "text", "analyzer": "diacritics_insensitive" },
+              "full": { "type": "text", "analyzer": "full" }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

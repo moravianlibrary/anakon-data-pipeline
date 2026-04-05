@@ -9,7 +9,6 @@ import picocli.CommandLine.ExitCode;
 import picocli.CommandLine.Option;
 
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.concurrent.Callable;
 
 @Slf4j
@@ -27,17 +26,6 @@ public class DownloadCommand implements Callable<Integer> {
     @ArgGroup(exclusive = true, heading = "Date selection (optional, defaults to today):%n")
     private DateOptions dateOptions;
 
-    static class DateOptions {
-        @Option(names = {"-d", "--date"}, description = "Specific export date (format: yyyy-MM-dd)")
-        LocalDate exportDate;
-
-        @Option(names = {"-y", "--yesterday"}, description = "Use yesterday's date")
-        boolean yesterday;
-
-        @Option(names = {"--days-ago"}, description = "Relative date (e.g. 1 for yesterday, 7 for last week)")
-        Integer daysAgo;
-    }
-
     @Option(names = {"--full"}, description = "All changes until export date")
     public boolean isFull;
 
@@ -50,9 +38,9 @@ public class DownloadCommand implements Callable<Integer> {
 
         try {
             if (isFull) {
-                mzkDownloader.downloadFull(outputPath, getDate());
+                mzkDownloader.downloadFull(outputPath, dateOptions.getDate());
             } else {
-                mzkDownloader.downloadUpdate(outputPath, getDate());
+                mzkDownloader.downloadUpdate(outputPath, dateOptions.getDate());
             }
         } catch (Exception e) {
             System.err.println(e.getMessage());
@@ -60,21 +48,5 @@ public class DownloadCommand implements Callable<Integer> {
         }
 
         return ExitCode.OK;
-    }
-
-    private LocalDate getDate() {
-        if (dateOptions == null) {
-            return LocalDate.now();
-        }
-        if (dateOptions.exportDate != null) {
-            return dateOptions.exportDate;
-        }
-        if (dateOptions.yesterday) {
-            return LocalDate.now().minusDays(1);
-        }
-        if (dateOptions.daysAgo != null) {
-            return LocalDate.now().minusDays(dateOptions.daysAgo);
-        }
-        throw new IllegalStateException("Invalid date options");
     }
 }

@@ -1,9 +1,12 @@
 package cz.trinera.anakon.data_importer.infra.elastic;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.Script;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
+import co.elastic.clients.json.JsonData;
+import co.elastic.clients.util.ObjectBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.trinera.anakon.data_importer.Utils;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +18,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -37,7 +41,7 @@ public class ElasticIndexer implements Closeable, Flushable {
     }
 
     public void indexDocument(ElasticDocument document) throws IOException {
-        long documentByteSize = objectMapper.writeValueAsString(document).length();
+        long documentByteSize = objectMapper.writeValueAsBytes(document).length;
 
         if (batchByteSize + documentByteSize >= MAX_BULK_SIZE_BYTES) {
             flush();
@@ -55,7 +59,7 @@ public class ElasticIndexer implements Closeable, Flushable {
             log.info("Flushing batch of {} documents", buffer.size());
 
             if (!buffer.isEmpty()) {
-                sendToElastic(buildIndexRequest(buffer), buffer.size());
+                sendToElastic(buildUpdateRequest(buffer), buffer.size());
             }
 
             buffer.clear();
@@ -66,17 +70,35 @@ public class ElasticIndexer implements Closeable, Flushable {
         }
     }
 
-    private BulkRequest.Builder buildIndexRequest(List<ElasticDocument> documents) {
+    private BulkRequest.Builder buildUpdateRequest(List<ElasticDocument> documents) {
         BulkRequest.Builder br = new BulkRequest.Builder();
         for (ElasticDocument document : documents) {
             br.operations(op -> op
-                    .index(idx -> idx
+                    .update(idx -> idx
                             .index(indexName)
                             .id(document.id())
-                            .document(document.fields()))
+                            .action(a -> a
+                                    .script(getUpdateScript(document))
+                                    .upsert(JsonData.of(document.fields()))
+                            )
+                    )
             );
         }
         return br;
+    }
+
+    private static Function<Script.Builder, ObjectBuilder<Script>> getUpdateScript(ElasticDocument document) {
+        return s -> s.inline(i -> i
+                .lang("painless")
+                .source("""
+                    if (ctx._source._data_hash == params._data_hash) {
+                        ctx.op = 'none';
+                    } else {
+                        ctx._source.putAll(params);
+                    }
+                """)
+                .params(document.toJsonDataMap())
+        );
     }
 
     private void sendToElastic(BulkRequest.Builder br, int items) throws IOException {

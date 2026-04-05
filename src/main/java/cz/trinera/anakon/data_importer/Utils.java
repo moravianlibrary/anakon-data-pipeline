@@ -5,6 +5,7 @@ import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
@@ -19,10 +20,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.security.MessageDigest;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class Utils {
@@ -125,6 +125,29 @@ public class Utils {
         public void printFinalSummary() {
             System.out.printf("Elasticsearch sync complete for %s total items. Created: %s, Updated: %s, Deleted: %s%n",
                     totalItems.get(), totalCreated.get(), totalUpdated.get(), totalDeleted.get());
+        }
+    }
+
+    public static class HashUtils {
+        // 1. Configure Jackson to sort keys alphabetically
+        private static final ObjectMapper MAPPER = new ObjectMapper()
+                .configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true);
+
+        public static String computeDataHash(Map<String, ?> fields) {
+            try {
+                Map<String, Object> toHash = new TreeMap<>(fields); // TreeMap also sorts keys
+                toHash.remove("_import_timestamp");
+                toHash.remove("errors");
+
+                byte[] jsonBytes = MAPPER.writeValueAsBytes(toHash);
+
+                MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                byte[] hashBytes = digest.digest(jsonBytes);
+
+                return HexFormat.of().formatHex(hashBytes);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to compute hash", e);
+            }
         }
     }
 

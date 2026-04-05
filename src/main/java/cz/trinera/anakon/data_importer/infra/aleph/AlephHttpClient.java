@@ -9,6 +9,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class AlephHttpClient {
 
@@ -29,6 +31,20 @@ public class AlephHttpClient {
                 .setParameter("verb", "ListRecords")
                 .setParameter("set", set)
                 .setParameter("metadataPrefix", "marc21")
+                .build();
+
+        System.out.println(uri);
+
+        return fetch(uri);
+    }
+
+    public String listRecords(String set, LocalDateTime from) throws IOException, InterruptedException, URISyntaxException {
+        URI uri = new URIBuilder(BASE_URL)
+                .setPath("/OAI")
+                .setParameter("verb", "ListRecords")
+                .setParameter("set", set)
+                .setParameter("metadataPrefix", "marc21")
+                .setParameter("from", from.format(DateTimeFormatter.ISO_DATE))
                 .build();
 
         return fetch(uri);

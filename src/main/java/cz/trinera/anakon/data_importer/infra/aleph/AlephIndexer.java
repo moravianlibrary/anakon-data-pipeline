@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -35,22 +34,23 @@ public class AlephIndexer {
         String alephXml = alephClient.listRecords(set);
         processAlephXml(alephXml);
 
+        processNext(alephXml);
+    }
+
+    public void processSet(String set, LocalDateTime from) throws IOException, URISyntaxException, InterruptedException {
+        log.info("Processing set: {}", set);
+
+        String alephXml = alephClient.listRecords(set, from);
+        processAlephXml(alephXml);
+
+        processNext(alephXml);
+    }
+
+    private void processNext(String alephXml) throws IOException, InterruptedException, URISyntaxException {
         Optional<String> resumationToken = readResumationToken(alephXml);
         while (resumationToken.isPresent()) {
             log.info("Resuming from token: {}", resumationToken.get());
             alephXml = alephClient.listNextRecords(resumationToken.get());
-
-            processAlephXml(alephXml);
-
-            resumationToken = readResumationToken(alephXml);
-        }
-    }
-
-    public void processSet(String set, LocalDateTime from) throws IOException, URISyntaxException, InterruptedException {
-        Optional<String> resumationToken = Optional.of(toResumationToken(set, from));
-        while (resumationToken.isPresent()) {
-            log.info("Resuming from token: {}", resumationToken.get());
-            String alephXml = alephClient.listNextRecords(resumationToken.get());
 
             processAlephXml(alephXml);
 
@@ -76,14 +76,6 @@ public class AlephIndexer {
                 .findAll("<resumptionToken[^>]*>([^<]+)</resumptionToken>")
                 .map(match -> match.group(1))
                 .findFirst();
-    }
-
-    private String toResumationToken(String set, LocalDateTime fromTime) {
-        String dateStr = fromTime.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-
-        String paddedDate = String.format("%-30s", dateStr).replace(' ', '9');
-
-        return String.format("%s%s:%sM", paddedDate, set, set);
     }
 
 }

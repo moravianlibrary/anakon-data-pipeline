@@ -17,7 +17,7 @@ public class DataFieldMapper {
 
     public void map(MarcField field, Builder builder) {
         String fieldId = "df_" + field.getTag();
-        Map<String, DataEntry.Part> components = new HashMap<>();
+        Map<String, DataEntry.Part> components = new TreeMap<>();
 
         // 1. Indicators
         components.putAll(mapIndicators(fieldId, field, builder));
@@ -39,7 +39,7 @@ public class DataFieldMapper {
             return Collections.emptyMap();
         }
 
-        Map<String, ElasticDocument.DataEntry.Part> result = new LinkedHashMap<>();
+        Map<String, ElasticDocument.DataEntry.Part> result = new TreeMap<>();
         for (int i = 0; i < indicator.length(); i++) {
             char c = indicator.charAt(i);
             if (c == ' ') continue;
@@ -50,7 +50,7 @@ public class DataFieldMapper {
     }
 
     private Map<String, DataEntry.Part> mapSubfields(String fieldId, MarcField field, Builder builder) {
-        Map<String, ElasticDocument.DataEntry.Part> result = new LinkedHashMap<>();
+        Map<String, ElasticDocument.DataEntry.Part> result = new TreeMap<>();
 
         for (MarcField.Subfield sub : field.getSubfields()) {
             if (marcValidator.isSubfieldIdValid(sub.getId())) {

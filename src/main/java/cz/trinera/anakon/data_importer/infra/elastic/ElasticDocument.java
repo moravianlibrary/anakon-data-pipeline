@@ -1,15 +1,21 @@
 package cz.trinera.anakon.data_importer.infra.elastic;
 
+import co.elastic.clients.json.JsonData;
 import com.fasterxml.jackson.annotation.JsonValue;
+import cz.trinera.anakon.data_importer.Utils;
 import cz.trinera.anakon.data_importer.marc.indexer.ErrorCode;
 import org.xbib.marc.MarcField;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public record ElasticDocument(String id, Map<String, FieldEntry> fields) {
+
+    public Map<String, JsonData> toJsonDataMap() {
+        Map<String, JsonData> map = new HashMap<>();
+        fields.forEach((k, v) -> map.put(k, JsonData.of(v)));
+        return map;
+    }
+
     public sealed interface FieldEntry permits InfoEntry, ControlEntry, DataEntry, IssueEntry {}
 
     public record InfoEntry(@JsonValue String value) implements FieldEntry {}
@@ -59,15 +65,16 @@ public record ElasticDocument(String id, Map<String, FieldEntry> fields) {
         }
 
         public Builder reportIssue(String fieldId, ErrorCode error, MarcField marcField) {
-            issues.add(new ElasticDocument.ValidationIssue(fieldId, error.code(), error.description(), marcField.toString()));
+            issues.add(new ValidationIssue(fieldId, error.code(), error.description(), marcField.toString()));
             return this;
         }
 
         public ElasticDocument build() {
+            fields.put("_data_hash", new InfoEntry(Utils.HashUtils.computeDataHash(fields)));
             if (!issues.isEmpty()) {
-                fields.put("errors", new ElasticDocument.IssueEntry(List.copyOf(issues)));
+                fields.put("errors", new IssueEntry(List.copyOf(issues)));
             }
-            return new ElasticDocument(id, Map.copyOf(fields));
+            return new ElasticDocument(id, java.util.Map.copyOf(fields));
         }
     }
 }
