@@ -3,6 +3,7 @@ package cz.trinera.anakon.data_importer.cli;
 import cz.trinera.anakon.data_importer.Utils;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.ExitCode;
 
 import java.time.Duration;
 import java.util.Map;
@@ -31,7 +32,14 @@ public class AnakonCli implements Runnable {
 
         CommandLine cmd = new CommandLine(new AnakonCli());
         cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
-        int exitCode = cmd.execute(args);
+
+        int exitCode;
+        try {
+            exitCode = cmd.execute(args);
+        } catch (Exception ex) {
+            System.err.println("Anakon cli exit: " + ex);
+            exitCode = ExitCode.USAGE;
+        }
 
         System.out.printf("Execution took %s\n", Utils.toHumanReadable(Duration.ofNanos(System.nanoTime() - startTime)));
         System.exit(exitCode);

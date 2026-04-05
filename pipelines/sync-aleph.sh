@@ -32,6 +32,7 @@ format_date() {
 while [[ $# -gt 0 ]]; do
   case $1 in
     -p|--profile)    TARGET_PROFILE="$2"; shift 2 ;;
+    --skip-download) SKIP_DOWNLOAD=true; shift ;;
     --full)          MODE="full"; shift ;;
     -c|--config)     CLI_CONFIG="$2"; shift 2 ;;
     --yesterday)     DATE_PARAM=$(format_date 1);    shift ;;
@@ -40,6 +41,7 @@ while [[ $# -gt 0 ]]; do
     -h|--help)
       echo "Usage: $0 [OPTIONS]"
       echo "  -p, --profile <name>   Run only for a specific profile (e.g., a)"
+      echo "  --skip-download        Skip the download step"
       echo "  --full                 Run full download, split, and index"
       echo "  -c, --config <file>    Override global config file"
       echo "  --yesterday            Use yesterday's date"
@@ -80,8 +82,38 @@ for prof in "${PROFILES[@]}"; do
   # Local variables from .env or defaults
   CURRENT_CONFIG="${CLI_CONFIG:-$CONFIG_FILE}"
 
+  # Resolve Directories based on Mode and Date
+  [[ "$USE_DATE_SUFFIX" == "true" ]] && SUFFIX="-${DATE_PARAM}" || SUFFIX=""
+  RUN_ID="${MODE}${SUFFIX}"
+
+  DOWNLOAD_FILE=$(echo $DOWNLOAD_BASE_FILE | sed "s|{mode}|$RUN_ID|g;"| sed "s|{prof}|$prof|g;")
+  SPLIT_DIR=$(echo $SPLIT_BASE_DIR | sed "s|{mode}|$RUN_ID|g;" | sed "s|{prof}|$prof|g;")
+
+  # --------------------------------------------------
+  # 1. Download Phase
+  # --------------------------------------------------
+  if [[ "$SKIP_DOWNLOAD" == false && "$MODE" == "full" ]]; then
+    echo ">>> Phase 1: Downloading Data to $DOWNLOAD_FILE"
+
+    ./run.sh -p "$prof" download aleph --output "$DOWNLOAD_FILE"
+  else
+    echo ">>> Phase 1: Download Skipped"
+  fi
+
   if [[ "$MODE" == "full" ]]; then
-    ./run.sh -p "$prof" index aleph --config "$CURRENT_CONFIG"
+    INPUT_FILE=$DOWNLOAD_FILE
+
+    if [[ -f "$INPUT_FILE" ]]; then
+      echo ">>> Phase 2a: Splitting Full File into $SPLIT_DIR"
+      mkdir -p "$SPLIT_DIR"
+
+      ./run.sh -p "$prof" split --input "$INPUT_FILE" --output "$SPLIT_DIR"
+
+      echo ">>> Phase 2b: Indexing Split Directory"
+      ./run.sh -p "$prof" index local --input "$SPLIT_DIR" --config "$CURRENT_CONFIG"
+    else
+      echo " [!] Error: Full data file not found at $INPUT_FILE"
+    fi
   else
     ./run.sh -p "$prof" index aleph --from "$DATE_PARAM" --config "$CURRENT_CONFIG"
   fi

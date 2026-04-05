@@ -51,6 +51,9 @@ COMMAND="$CMD1"
 if [[ "$CMD1" == "index" && -n "$CMD2" ]]; then
   COMMAND="$CMD1 $CMD2"
 fi
+if [[ "$CMD1" == "download" && -n "$CMD2" ]]; then
+  COMMAND="$CMD1 $CMD2"
+fi
 
 # -----------------------------
 # Default arguments
@@ -89,9 +92,14 @@ case "$COMMAND" in
     [[ -n "${DELETE_INPUT:-}" ]] && DEFAULT_ARGS+=("--input=$DELETE_INPUT")
     ;;
 
-  download)
+  "download mzk")
     [[ -n "${DOWNLOAD_OUTPUT:-}" ]] && DEFAULT_ARGS+=("--output=$DOWNLOAD_OUTPUT")
     [[ -n "${DOWNLOAD_FULL:-}" ]] && DEFAULT_ARGS+=("--full")
+    ;;
+
+  "download aleph")
+    [[ -n "${DOWNLOAD_OUTPUT:-}" ]] && DEFAULT_ARGS+=("--output=$DOWNLOAD_OUTPUT")
+    [[ -n "${ALEPH_SET:-}" ]]   && DEFAULT_ARGS+=("--set=$ALEPH_SET")
     ;;
 
 esac

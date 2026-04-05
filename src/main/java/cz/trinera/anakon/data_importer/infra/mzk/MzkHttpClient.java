@@ -15,19 +15,19 @@ import java.time.format.DateTimeFormatter;
 
 public class MzkHttpClient {
 
-    private final HttpClient client;
+    private final HttpClient httpClient;
 
     public static final URI BASE_URL = URI.create("http://aleph.mzk.cz/");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     public MzkHttpClient() {
-        this.client = HttpClient.newBuilder()
+        httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(20))
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
     }
 
-    public InputStream downloadFull(LocalDate date) throws IOException, InterruptedException, URISyntaxException {
+    public InputStream downloadFull(LocalDate date) throws URISyntaxException, IOException, InterruptedException {
         URI uri = new URIBuilder(BASE_URL)
                 .setPath(String.format("/export/anakon/export-v-iso-%s.tar.gz", date.format(DATE_FORMAT)))
                 .build();
@@ -35,7 +35,7 @@ public class MzkHttpClient {
         return fetch(uri);
     }
 
-    public InputStream downloadUpdate(LocalDate date) throws IOException, InterruptedException, URISyntaxException {
+    public InputStream downloadUpdate(LocalDate date) throws URISyntaxException, IOException, InterruptedException {
         URI uri = new URIBuilder(BASE_URL)
                 .setPath(String.format("/export/anakon/export-akt-iso-%s.tar.gz", date.format(DATE_FORMAT)))
                 .build();
@@ -49,7 +49,7 @@ public class MzkHttpClient {
                 .GET()
                 .build();
 
-        HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
 
         if (response.statusCode() != 200) {
             try (InputStream body = response.body()) {
@@ -57,12 +57,6 @@ public class MzkHttpClient {
             }
         }
         return response.body();
-    }
-
-    public static class NotFoundException extends RuntimeException {
-        public NotFoundException(String message) {
-            super(message);
-        }
     }
 
 }

@@ -8,8 +8,8 @@ import org.xbib.marc.xml.MarcContentHandler;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Scanner;
@@ -31,36 +31,38 @@ public class AlephIndexer {
     public void processSet(String set) throws IOException, URISyntaxException, InterruptedException {
         log.info("Processing set: {}", set);
 
-        String alephXml = alephClient.listRecords(set);
-        processAlephXml(alephXml);
+        try (InputStream alephXml = alephClient.listRecords(set)) {
+            processAlephXml(alephXml);
 
-        processNext(alephXml);
+            processNext(alephXml);
+        }
     }
 
     public void processSet(String set, LocalDateTime from) throws IOException, URISyntaxException, InterruptedException {
         log.info("Processing set: {}", set);
 
-        String alephXml = alephClient.listRecords(set, from);
-        processAlephXml(alephXml);
-
-        processNext(alephXml);
-    }
-
-    private void processNext(String alephXml) throws IOException, InterruptedException, URISyntaxException {
-        Optional<String> resumationToken = readResumationToken(alephXml);
-        while (resumationToken.isPresent()) {
-            log.info("Resuming from token: {}", resumationToken.get());
-            alephXml = alephClient.listNextRecords(resumationToken.get());
-
+        try (InputStream alephXml = alephClient.listRecords(set, from)) {
             processAlephXml(alephXml);
 
-            resumationToken = readResumationToken(alephXml);
+            processNext(alephXml);
         }
     }
 
-    private void processAlephXml(String xml) throws IOException {
+    private void processNext(InputStream alephXml) throws IOException, InterruptedException, URISyntaxException {
+        Optional<String> resumationToken = readResumationToken(alephXml);
+        while (resumationToken.isPresent()) {
+            log.info("Resuming from token: {}", resumationToken.get());
+            try (InputStream nextAlephXml = alephClient.listNextRecords(resumationToken.get())) {
+                processAlephXml(nextAlephXml);
+
+                resumationToken = readResumationToken(nextAlephXml);
+            }
+        }
+    }
+
+    private void processAlephXml(InputStream xml) throws IOException {
         Marc marc = Marc.builder()
-                .setInputStream(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)))
+                .setInputStream(new ByteArrayInputStream(xml.readAllBytes()))
                 .setContentHandler(new MarcContentHandler()
                         .setFormat(MARCXCHANGE_FORMAT)
                         .setType(BIBLIOGRAPHIC_TYPE)
@@ -71,7 +73,7 @@ public class AlephIndexer {
         marc.xmlReader().parse();
     }
 
-    private Optional<String> readResumationToken(String xml) {
+    private Optional<String> readResumationToken(InputStream xml) {
         return new Scanner(xml)
                 .findAll("<resumptionToken[^>]*>([^<]+)</resumptionToken>")
                 .map(match -> match.group(1))

@@ -107,7 +107,7 @@ for prof in "${PROFILES[@]}"; do
       DL_ARGS+=("--yesterday")
     fi
 
-    ./run.sh -p "$prof" download "${DL_ARGS[@]}"
+    ./run.sh -p "$prof" download mzk "${DL_ARGS[@]}"
     SKIP_DOWNLOAD=true
   else
     echo ">>> Phase 1: Download Skipped"

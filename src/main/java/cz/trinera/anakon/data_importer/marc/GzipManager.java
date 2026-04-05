@@ -1,4 +1,4 @@
-package cz.trinera.anakon.data_importer.infra.mzk;
+package cz.trinera.anakon.data_importer.marc;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -8,39 +8,26 @@ import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDate;
 
 @Slf4j
-public class MzkDownloader {
+public class GzipManager {
 
-    private final MzkHttpClient httpClient;
+    public void unpackGzip(InputStream inputStream, Path outputFile) throws IOException {
+        try (BufferedInputStream bis = new BufferedInputStream(inputStream);
+             GzipCompressorInputStream gzis = new GzipCompressorInputStream(bis)) {
 
-    public MzkDownloader(MzkHttpClient httpClient) {
-        this.httpClient = httpClient;
+            if (outputFile.getParent() != null) {
+                Files.createDirectories(outputFile.getParent());
+            }
+
+            Files.copy(gzis, outputFile, StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
-    public void downloadFull(Path outputDir, LocalDate date) throws IOException, URISyntaxException, InterruptedException {
-        if (date == null) date = LocalDate.now();
-
-        InputStream response = httpClient.downloadFull(date);
-
-        ungzipFile(response, outputDir);
-    }
-
-    public void downloadUpdate(Path outputDir, LocalDate date) throws IOException, URISyntaxException, InterruptedException {
-        if (date == null) date = LocalDate.now();
-        log.info("Downloading data from {} to {}", date, outputDir);
-
-        InputStream response = httpClient.downloadUpdate(date);
-
-        ungzipFile(response, outputDir);
-    }
-
-    private void ungzipFile(InputStream inputStream, Path outputDir) throws IOException {
+    public void unpackTarGzip(InputStream inputStream, Path outputDir) throws IOException {
         try (BufferedInputStream bis = new BufferedInputStream(inputStream);
              GzipCompressorInputStream gzis = new GzipCompressorInputStream(bis);
              TarArchiveInputStream tais = new TarArchiveInputStream(gzis)) {
