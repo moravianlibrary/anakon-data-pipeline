@@ -24,6 +24,6 @@ public class DateOptions {
         if (daysAgo != null) {
             return LocalDate.now().minusDays(daysAgo);
         }
-        throw new IllegalStateException("Invalid date options");
+        return LocalDate.now();
     }
 }

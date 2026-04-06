@@ -1,6 +1,8 @@
 package cz.trinera.anakon.data_importer.cli;
 
 import cz.trinera.anakon.data_importer.Utils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ExitCode;
@@ -28,6 +30,8 @@ public class AnakonCli implements Runnable {
 
     public static void main(String[] args) {
         System.setProperty("slf4j.internal.verbosity", "WARN");
+        Logger log = LoggerFactory.getLogger(AnakonCli.class);
+
         long startTime = System.nanoTime();
 
         CommandLine cmd = new CommandLine(new AnakonCli());
@@ -37,6 +41,7 @@ public class AnakonCli implements Runnable {
         try {
             exitCode = cmd.execute(args);
         } catch (Exception ex) {
+            log.error("Failed running command {}", args, ex);
             System.err.println("Anakon cli exit: " + ex);
             exitCode = ExitCode.USAGE;
         }

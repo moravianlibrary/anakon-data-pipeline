@@ -27,8 +27,8 @@ public class DownloadMzkCommand implements Callable<Integer> {
     @Option(names = {"-o", "--output"}, required = true, description = "Directory for output")
     private Path outputPath;
 
-    @ArgGroup(exclusive = true, multiplicity = "1", heading = "Date selection (optional, defaults to today):%n")
-    private DateOptions dateOptions;
+    @ArgGroup(exclusive = true, heading = "Date selection (optional, defaults to today):%n")
+    private DateOptions dateOptions = new DateOptions();
 
     @Option(names = {"--full"}, description = "All changes until export date")
     public boolean isFull;

@@ -121,6 +121,9 @@ public class ElasticIndexer implements Closeable, Flushable {
         if (errorCount > 0) {
             log.warn("Batch complete with {} errors out of {}. Created: {}, Updated: {}, Deleted: {}",
                     errorCount, items, created, updated, deleted);
+        } else {
+            log.info("Elasticsearch flush complete for {} items. Created: {}, Updated: {}, Deleted: {}",
+                    items, created, updated, deleted);
         }
     }
 
