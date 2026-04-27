@@ -4,7 +4,7 @@ set -euo pipefail
 PROFILE=""
 ARGS=()
 JAVA="java"
-JAR="build/libs/anakon-data-pipeline-1.1.jar"
+JAR="build/libs/anakon-data-pipeline-2.0.jar"
 
 # -----------------------------
 # Parse wrapper arguments

@@ -137,6 +137,7 @@ public class Utils {
             try {
                 Map<String, Object> toHash = new TreeMap<>(fields); // TreeMap also sorts keys
                 toHash.remove("_import_timestamp");
+                toHash.remove("_import_source");
                 toHash.remove("errors");
 
                 byte[] jsonBytes = MAPPER.writeValueAsBytes(toHash);

@@ -133,4 +133,6 @@ Commands:
     local    Index M21 files or directories (XML or binary).
     delete   Delete M21 records from Elastic using file or directories.
   download   Download a M21 change files from remote server.
+    aleph    Download form Aleph server.
+    mzk      Download from MZK server.
 ```
