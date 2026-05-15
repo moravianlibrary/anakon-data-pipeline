@@ -29,7 +29,7 @@ public class ControlFieldMapper {
 
     private String mapValue(MarcField field) {
         String value = field.getValue();
-        if (additionalControlFields.contains(field.getTag())) {
+        if (value == null && additionalControlFields.contains(field.getTag())) {
             value = toControlField(field);
         }
         return value;

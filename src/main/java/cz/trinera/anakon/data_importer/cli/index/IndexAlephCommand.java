@@ -37,7 +37,7 @@ public class IndexAlephCommand implements Callable<Integer> {
     @Option(names = {"-f", "--from"}, converter = LocalDateConverter.class, description = "Index from date (format: dd-MM-yyyy)")
     public LocalDate fromDate;
 
-    @Option(names = {"-cf", "--control-fields"}, description = "Additional control fields")
+    @Option(names = {"-cf", "--control-fields"}, split = ",", description = "Additional control fields")
     public Set<String> additionalControlFields = Set.of();
 
     @Override

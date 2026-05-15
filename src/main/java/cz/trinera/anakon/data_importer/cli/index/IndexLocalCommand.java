@@ -32,7 +32,7 @@ public class IndexLocalCommand implements Callable<Integer> {
     @Option(names = {"-i", "--input"}, required = true, description = "Input file or directory")
     public Path inputPath;
 
-    @Option(names = {"-cf", "--control-fields"}, description = "Additional control fields")
+    @Option(names = {"-cf", "--control-fields"}, split = ",", description = "Additional control fields")
     public Set<String> additionalControlFields = Set.of();
 
     @Override

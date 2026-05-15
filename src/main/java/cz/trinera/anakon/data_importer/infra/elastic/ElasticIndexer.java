@@ -94,7 +94,7 @@ public class ElasticIndexer implements Closeable, Flushable {
                     if (ctx._source._data_hash == params._data_hash) {
                         ctx.op = 'none';
                     } else {
-                        ctx._source.putAll(params);
+                        ctx._source = params;
                     }
                 """)
                 .params(document.toJsonDataMap())

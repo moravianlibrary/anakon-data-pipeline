@@ -73,6 +73,8 @@ public record ElasticDocument(String id, Map<String, FieldEntry> fields) {
             fields.put("_data_hash", new InfoEntry(Utils.HashUtils.computeDataHash(fields)));
             if (!issues.isEmpty()) {
                 fields.put("errors", new IssueEntry(List.copyOf(issues)));
+            } else {
+                fields.put("errors", new IssueEntry(new ArrayList<>()));
             }
             return new ElasticDocument(id, java.util.Map.copyOf(fields));
         }
