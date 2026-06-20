@@ -7,7 +7,8 @@ group = 'cz.trinera.anakon.data_importer'
 version = '2.0'
 
 application {
-    mainClass = 'cz.trinera.anakon.data_importer.cli.AnakonCli'
+    mainClass = 'cz.trinera.anakon.data_importer.AnakonCli'
+    applicationDefaultJvmArgs = ["-Dslf4j.internal.verbosity=WARN"]
 }
 
 repositories {
