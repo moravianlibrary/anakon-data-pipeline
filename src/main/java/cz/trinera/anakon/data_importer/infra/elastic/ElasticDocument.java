@@ -23,9 +23,11 @@ public record ElasticDocument(String id, Map<String, FieldEntry> fields) {
     public record ControlEntry(@JsonValue String value) implements FieldEntry {}
 
     public record DataEntry(@JsonValue List<Map<String, Part>> components) implements FieldEntry {
-        public sealed interface Part permits Indicator, SubfieldGroup {}
+        public sealed interface Part permits Indicator, All, SubfieldGroup {}
 
         public record Indicator(@JsonValue String value) implements Part {}
+
+        public record All(@JsonValue String value) implements Part {}
 
         public record SubfieldGroup(@JsonValue List<String> values) implements Part {
             public void add(String val) { this.values.add(val); }

@@ -6,6 +6,7 @@ import cz.trinera.anakon.data_importer.marc.indexer.MarcValidator;
 import org.xbib.marc.MarcField;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static cz.trinera.anakon.data_importer.infra.elastic.ElasticDocument.*;
 import static cz.trinera.anakon.data_importer.marc.indexer.ErrorCode.INVALID_INDICATOR;
@@ -23,13 +24,27 @@ public class DataFieldMapper {
         components.putAll(mapIndicators(fieldId, field, builder));
 
         // 2. Subfields
-        components.putAll(mapSubfields(fieldId, field, builder));
+        Map<String, DataEntry.Part> subfields = mapSubfields(fieldId, field, builder);
+        components.putAll(subfields);
+
+        // 3. All
+        components.put("_all", mapAll(subfields));
 
         if (components.isEmpty()) {
             builder.reportIssue(fieldId, ErrorCode.MISSING_REQUIRED_FIELD, field);
         } else {
             builder.addData(fieldId, components);
         }
+    }
+
+    private static DataEntry.All mapAll(Map<String, DataEntry.Part> subfields) {
+        return new DataEntry.All(subfields
+                .values()
+                .stream()
+                .map(subfield -> (DataEntry.SubfieldGroup) subfield)
+                .map(subfield -> String.join(" ", subfield.values()))
+                .collect(Collectors.joining(" "))
+        );
     }
 
     private Map<String, ElasticDocument.DataEntry.Part> mapIndicators(String fieldId, MarcField field, Builder builder) {

@@ -2,6 +2,7 @@ _data/
 data/
 logs/
 config-prod.properties
+config-test.properties
 
 .gradle
 build/
