@@ -45,6 +45,9 @@ dependencies {
     // Cli
     implementation 'info.picocli:picocli:4.7.5'
 
+    // Dependency Injection
+    implementation 'com.google.inject:guice:7.0.0'
+
     // Gzip
     implementation 'org.apache.commons:commons-compress:1.26.0'
 

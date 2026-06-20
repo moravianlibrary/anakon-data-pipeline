@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer;
 
+import cz.trinera.anakon.data_importer.download.DownloadCommand;
 import cz.trinera.anakon.data_importer.legacy.Utils;
 import lombok.extern.slf4j.Slf4j;
 import picocli.CommandLine;
@@ -16,9 +17,9 @@ import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIS
         version = "2.0",
         description = "Tool for managing, splitting, and indexing Marc21 files.",
         subcommands = {
+                DownloadCommand.class,
                 //SplitCommand.class,
                 //IndexCommand.class,
-                //DownloadCommand.class,
         })
 public class AnakonCli implements Runnable {
 
