@@ -1,9 +1,9 @@
 package cz.trinera.anakon.data_importer.download;
 
-import cz.trinera.anakon.data_importer.common.DryRunMixin;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpacker;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
 import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
@@ -14,25 +14,20 @@ import java.util.concurrent.Callable;
 import static picocli.CommandLine.*;
 
 @Slf4j
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 @Command(name = "download",
         description = "Download form server.",
         mixinStandardHelpOptions = true)
 public class DownloadCommand implements Callable<Integer> {
 
-    @Mixin
-    private DryRunMixin dryRunMixin;
-
     @Option(names = {"--url"}, required = true, description = "Url to download")
     private URI url;
 
-    @Option(names = {"-o", "--output"}, description = "Directory for output")
+    @Option(names = {"-o", "--output"}, required = true, description = "Directory for output")
     private Path output;
 
-    @Inject
-    Downloader downloader;
-
-    @Inject
-    ArchiveUnpackers unpackers;
+    private final Downloader downloader;
+    private final ArchiveUnpackers unpackers;
 
     @Override
     public Integer call() throws Exception {

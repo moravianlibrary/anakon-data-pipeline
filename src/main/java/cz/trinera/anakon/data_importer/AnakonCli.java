@@ -1,5 +1,7 @@
 package cz.trinera.anakon.data_importer;
 
+import cz.trinera.anakon.data_importer.common.inject.Dependencies;
+import cz.trinera.anakon.data_importer.common.inject.GuiceFactory;
 import cz.trinera.anakon.data_importer.download.DownloadCommand;
 import cz.trinera.anakon.data_importer.legacy.Utils;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +39,8 @@ public class AnakonCli implements Runnable {
     }
 
     private static int executeCli(String[] args) {
-        CommandLine cmd = new CommandLine(new AnakonCli());
+        GuiceFactory guiceFactory = new GuiceFactory(Dependencies.createInjector());
+        CommandLine cmd = new CommandLine(AnakonCli.class, guiceFactory);
         cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
 
         cmd.setExecutionExceptionHandler((ex, commandLine, parseResult) -> {

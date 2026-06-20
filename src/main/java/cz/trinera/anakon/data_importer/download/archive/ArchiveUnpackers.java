@@ -4,20 +4,26 @@ import cz.trinera.anakon.data_importer.download.archive.unpack.GzipUnpacker;
 import cz.trinera.anakon.data_importer.download.archive.unpack.TarUnpacker;
 import cz.trinera.anakon.data_importer.download.archive.unpack.ZipUnpacker;
 import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
 
 import java.nio.file.Path;
 
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public class ArchiveUnpackers {
 
-    @Inject ArchiveDetector archiveDetector;
+    private final ArchiveDetector archiveDetector;
+
+    private final ZipUnpacker zipUnpacker;
+    private final TarUnpacker tarUnpacker;
+    private final GzipUnpacker gzipUnpacker;
 
     public ArchiveUnpacker resolveUnpacker(Path archivePath) throws Exception {
         ArchiveFormat archiveFormat = archiveDetector.detectFormat(archivePath);
 
         return switch (archiveFormat) {
-            case ZIP -> new ZipUnpacker();
-            case TAR, TAR_GZ -> new TarUnpacker();
-            case GZIP -> new GzipUnpacker();
+            case ZIP -> zipUnpacker;
+            case TAR, TAR_GZ -> tarUnpacker;
+            case GZIP -> gzipUnpacker;
         };
     }
 
