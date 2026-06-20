@@ -1,8 +1,8 @@
 package cz.trinera.anakon.data_importer.download.archive;
 
-import cz.trinera.anakon.data_importer.download.archive.unpack.GzipUnpacker;
-import cz.trinera.anakon.data_importer.download.archive.unpack.TarUnpacker;
-import cz.trinera.anakon.data_importer.download.archive.unpack.ZipUnpacker;
+import cz.trinera.anakon.data_importer.download.archive.unpacker.GzipUnpacker;
+import cz.trinera.anakon.data_importer.download.archive.unpacker.TarUnpacker;
+import cz.trinera.anakon.data_importer.download.archive.unpacker.ZipUnpacker;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;
 

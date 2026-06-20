@@ -1,4 +1,4 @@
-package cz.trinera.anakon.data_importer.download.archive.unpack;
+package cz.trinera.anakon.data_importer.download.archive.unpacker;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

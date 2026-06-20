@@ -4,13 +4,16 @@ import com.google.inject.Injector;
 import lombok.RequiredArgsConstructor;
 import picocli.CommandLine;
 
+/**
+ * Teaches our CLI how to inject classes when annotated with @Inject
+ */
 @RequiredArgsConstructor
-public class GuiceFactory implements CommandLine.IFactory {
+public class GuiceCliFactory implements CommandLine.IFactory {
 
     private final Injector injector;
 
     @Override
-    public <K> K create(Class<K> aClass) throws Exception {
+    public <K> K create(Class<K> aClass) {
         return injector.getInstance(aClass);
     }
 }

@@ -1,9 +1,10 @@
 package cz.trinera.anakon.data_importer;
 
-import cz.trinera.anakon.data_importer.common.inject.Dependencies;
-import cz.trinera.anakon.data_importer.common.inject.GuiceFactory;
+import cz.trinera.anakon.data_importer.common.inject.GuiceCliFactory;
+import cz.trinera.anakon.data_importer.common.inject.InjectorFactory;
 import cz.trinera.anakon.data_importer.download.DownloadCommand;
 import cz.trinera.anakon.data_importer.legacy.Utils;
+import cz.trinera.anakon.data_importer.split.SplitCommand;
 import lombok.extern.slf4j.Slf4j;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -20,7 +21,7 @@ import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIS
         description = "Tool for managing, splitting, and indexing Marc21 files.",
         subcommands = {
                 DownloadCommand.class,
-                //SplitCommand.class,
+                SplitCommand.class,
                 //IndexCommand.class,
         })
 public class AnakonCli implements Runnable {
@@ -39,7 +40,7 @@ public class AnakonCli implements Runnable {
     }
 
     private static int executeCli(String[] args) {
-        GuiceFactory guiceFactory = new GuiceFactory(Dependencies.createInjector());
+        GuiceCliFactory guiceFactory = new GuiceCliFactory(InjectorFactory.createInjector());
         CommandLine cmd = new CommandLine(AnakonCli.class, guiceFactory);
         cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
 

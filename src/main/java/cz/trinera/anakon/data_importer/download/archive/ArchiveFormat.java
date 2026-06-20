@@ -14,9 +14,11 @@ public enum ArchiveFormat {
     private String extension;
 
     public static ArchiveFormat fromExtension(String extension) {
-        for (ArchiveFormat format : ArchiveFormat.values()) {
-            if (extension.equals(format.extension))
-                return format;
+        if (extension != null) {
+            for (ArchiveFormat format : ArchiveFormat.values()) {
+                if (extension.equals(format.extension))
+                    return format;
+            }
         }
         throw new IllegalArgumentException("Unknown archive format: " + extension);
     }

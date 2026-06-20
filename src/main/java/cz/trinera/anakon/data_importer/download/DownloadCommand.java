@@ -3,7 +3,6 @@ package cz.trinera.anakon.data_importer.download;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpacker;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
 import jakarta.inject.Inject;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
@@ -14,7 +13,6 @@ import java.util.concurrent.Callable;
 import static picocli.CommandLine.*;
 
 @Slf4j
-@RequiredArgsConstructor(onConstructor_ = @Inject)
 @Command(name = "download",
         description = "Download form server.",
         mixinStandardHelpOptions = true)
@@ -26,8 +24,11 @@ public class DownloadCommand implements Callable<Integer> {
     @Option(names = {"-o", "--output"}, required = true, description = "Directory for output")
     private Path outputDir;
 
-    private final Downloader downloader;
-    private final ArchiveUnpackers unpackers;
+    @Inject
+    private Downloader downloader;
+
+    @Inject
+    private ArchiveUnpackers unpackers;
 
     @Override
     public Integer call() throws Exception {

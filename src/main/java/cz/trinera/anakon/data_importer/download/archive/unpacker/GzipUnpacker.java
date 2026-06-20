@@ -1,4 +1,4 @@
-package cz.trinera.anakon.data_importer.download.archive.unpack;
+package cz.trinera.anakon.data_importer.download.archive.unpacker;
 
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpacker;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
