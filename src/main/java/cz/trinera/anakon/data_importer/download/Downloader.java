@@ -7,6 +7,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static java.net.http.HttpResponse.BodyHandlers;
@@ -24,6 +25,7 @@ public class Downloader {
                 .GET()
                 .build();
 
+        Files.createDirectories(destinationPath.getParent());
         HttpResponse<Path> response = client.send(request, BodyHandlers.ofFile(destinationPath));
 
         if (response.statusCode() >= 400) {

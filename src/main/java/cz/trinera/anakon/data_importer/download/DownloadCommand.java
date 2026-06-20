@@ -24,7 +24,7 @@ public class DownloadCommand implements Callable<Integer> {
     private URI url;
 
     @Option(names = {"-o", "--output"}, required = true, description = "Directory for output")
-    private Path output;
+    private Path outputDir;
 
     private final Downloader downloader;
     private final ArchiveUnpackers unpackers;
@@ -33,14 +33,16 @@ public class DownloadCommand implements Callable<Integer> {
     public Integer call() throws Exception {
         log.info("Downloading...");
 
-        Path downloadedArchive = downloader.downloadFile(url, output);
+        Path downloadedArchive = downloader.downloadFile(url, outputDir.resolve(getFilename(url)));
 
         ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedArchive);
-
-        Path targetDirectory = Paths.get(output.toUri());
-        unpacker.unpack(downloadedArchive, targetDirectory);
+        unpacker.unpack(downloadedArchive, outputDir);
 
         return ExitCode.OK;
+    }
+
+    private String getFilename(URI uri) {
+        return Paths.get(uri.getPath()).getFileName().toString();
     }
 }
 
