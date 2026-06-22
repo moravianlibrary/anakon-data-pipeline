@@ -1,7 +1,7 @@
 package cz.trinera.anakon.data_importer.split;
 
-import cz.trinera.anakon.data_importer.common.TestInjectorFactory;
-import cz.trinera.anakon.data_importer.common.inject.GuiceCliFactory;
+import cz.trinera.anakon.data_importer.common.TestCommandFactory;
+import cz.trinera.anakon.data_importer.common.marc.parser.BinaryMarcParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -18,9 +18,11 @@ class SplitCommandTest {
     @TempDir
     Path tempOutputDir;
 
+    BinaryMarcParser binaryMarcParser = new BinaryMarcParser();
+
     @Test
-    void call_givenLargeFile_splitsCorrectly() throws IOException {
-        CommandLine cmd = initCommandLine(SplitCommand.class);
+    void call_givenLargeXmlFile_splitsCorrectly() throws IOException {
+        CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
 
         int exitCode = cmd.execute(
                 "--input", "src/test/resources/aut_ch.xml",
@@ -30,16 +32,34 @@ class SplitCommandTest {
 
         assertThat(exitCode).isEqualTo(ExitCode.OK);
         assertThat(Files.list(tempOutputDir))
-                .hasSize(7)
-                .containsAnyOf(
-                        tempOutputDir.resolve("aut_ch.xml_p1.m21"),
-                        tempOutputDir.resolve("aut_ch.xml_p7.m21")
-                );
+            .hasSize(7)
+            .containsAnyOf(
+                    tempOutputDir.resolve("aut_ch.xml_p1.m21"),
+                    tempOutputDir.resolve("aut_ch.xml_p7.m21")
+            );
+        assertThat(binaryMarcParser.supports(tempOutputDir.resolve("aut_ch.xml_p1.m21")))
+                .as("Binary Marc parser supports").isTrue();
     }
 
-    private static CommandLine initCommandLine(Class<?> command) {
-        GuiceCliFactory guiceCliFactory = new GuiceCliFactory(TestInjectorFactory.createInjector());
-        return new CommandLine(command, guiceCliFactory);
+    @Test
+    void call_givenLargeBinaryFile_splitsCorrectly() throws IOException {
+        CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
+
+        int exitCode = cmd.execute(
+                "--input", "src/test/resources/mzk11.iso",
+                "--output", tempOutputDir.toString(),
+                "--records", "100"
+        );
+
+        assertThat(exitCode).isEqualTo(ExitCode.OK);
+        assertThat(Files.list(tempOutputDir))
+                .hasSize(2)
+                .containsAnyOf(
+                        tempOutputDir.resolve("mzk11.iso_p1.m21"),
+                        tempOutputDir.resolve("mzk11.iso_p2.m21")
+                );
+        assertThat(binaryMarcParser.supports(tempOutputDir.resolve("mzk11.iso_p1.m21")))
+                .as("Binary Marc parser supports").isTrue();
     }
 
 }

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.nio.file.Path;
 
-@RequiredArgsConstructor(onConstructor_ = @Inject)
+@RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class ArchiveUnpackers {
 
     private final ArchiveDetector archiveDetector;

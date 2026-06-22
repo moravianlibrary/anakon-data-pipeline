@@ -5,6 +5,7 @@ import cz.trinera.anakon.data_importer.common.marc.parser.MarcParsers;
 import cz.trinera.anakon.data_importer.split.writer.MarcWriterFactory;
 import cz.trinera.anakon.data_importer.split.writer.SplitWriter;
 import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -13,14 +14,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 @Slf4j
+@RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class Splitter {
 
     private final MarcParsers parsers;
-
-    @Inject
-    public Splitter(MarcParsers parsers) {
-        this.parsers = parsers;
-    }
 
     public void splitFile(Path inputFile, Path outputDir, int recordsPerFile) throws IOException {
         log.info("Splitting file {}. Each file will have {} records", inputFile, recordsPerFile);

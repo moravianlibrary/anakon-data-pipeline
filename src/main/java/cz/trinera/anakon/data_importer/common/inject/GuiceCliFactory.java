@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.common.inject;
 
+import com.google.inject.ConfigurationException;
 import com.google.inject.Injector;
 import lombok.RequiredArgsConstructor;
 import picocli.CommandLine;
@@ -13,7 +14,11 @@ public class GuiceCliFactory implements CommandLine.IFactory {
     private final Injector injector;
 
     @Override
-    public <K> K create(Class<K> aClass) {
-        return injector.getInstance(aClass);
+    public <K> K create(Class<K> aClass) throws Exception {
+        try {
+            return injector.getInstance(aClass);
+        } catch (ConfigurationException e) {
+            return CommandLine.defaultFactory().create(aClass);
+        }
     }
 }

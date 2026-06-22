@@ -21,7 +21,13 @@ public class MarcWriterFactory {
     public MarcWriter create(int index) throws IOException {
         Path filename = Paths.get(String.format(filenamePattern, index));
         Files.createDirectories(filename.getParent());
-        OutputStream outputStream = Files.newOutputStream(filename, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+        OutputStream outputStream = new MarcSanitizingOutputStream(
+                Files.newOutputStream(
+                        filename,
+                        StandardOpenOption.CREATE,
+                        StandardOpenOption.TRUNCATE_EXISTING
+                )
+        );
 
         log.info("Creating new file {}", filename);
         return new MarcWriter(outputStream, StandardCharsets.UTF_8);

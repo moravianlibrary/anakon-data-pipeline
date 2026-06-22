@@ -2,8 +2,7 @@ package cz.trinera.anakon.data_importer.download;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
-import cz.trinera.anakon.data_importer.common.TestInjectorFactory;
-import cz.trinera.anakon.data_importer.common.inject.GuiceCliFactory;
+import cz.trinera.anakon.data_importer.common.TestCommandFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -27,7 +26,7 @@ class DownloadCommandTest {
     @Test
     void call_givenCompressedFile_downloadsAndExtractCorrectly(WireMockRuntimeInfo wm) {
         String url = hostFile(wm, "aut_ch.xml.gz");
-        CommandLine cmd = initCommandLine(DownloadCommand.class);
+        CommandLine cmd = TestCommandFactory.create(DownloadCommand.class);
 
         int exitCode = cmd.execute(
                 "--url", url,
@@ -44,11 +43,6 @@ class DownloadCommandTest {
         stubFor(get("/data/" + fileName).willReturn(ok().withBodyFile(fileName)));
 
         return URI.create(wm.getHttpBaseUrl()).resolve("/data/" + fileName).toString();
-    }
-
-    private static CommandLine initCommandLine(Class<?> command) {
-        GuiceCliFactory guiceCliFactory = new GuiceCliFactory(TestInjectorFactory.createInjector());
-        return new CommandLine(command, guiceCliFactory);
     }
 
 }

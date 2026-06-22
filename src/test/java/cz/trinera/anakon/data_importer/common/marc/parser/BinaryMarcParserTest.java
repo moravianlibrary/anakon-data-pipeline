@@ -19,4 +19,5 @@ class BinaryMarcParserTest {
     void supports(Path inputFile, boolean expected) {
         assertThat(parser.supports(inputFile)).isEqualTo(expected);
     }
+
 }

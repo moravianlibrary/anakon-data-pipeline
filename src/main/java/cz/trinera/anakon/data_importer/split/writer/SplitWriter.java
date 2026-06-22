@@ -1,8 +1,8 @@
 package cz.trinera.anakon.data_importer.split.writer;
 
-import cz.trinera.anakon.data_importer.legacy.marc.MarcRecordListener;
 import lombok.SneakyThrows;
 import org.xbib.marc.MarcRecord;
+import org.xbib.marc.MarcRecordListener;
 import org.xbib.marc.MarcWriter;
 
 import java.io.IOException;
@@ -15,7 +15,7 @@ public class SplitWriter implements MarcRecordListener, AutoCloseable {
     private MarcWriter currentWriter;
 
     private int fileIndex = 1;
-    private int recordsInCurrentFile;
+    private int recordsInCurrentFile = 0;
 
     public SplitWriter(int recordsPerFile, MarcWriterFactory writerFactory) {
         this.recordsPerFile = recordsPerFile;
@@ -25,19 +25,38 @@ public class SplitWriter implements MarcRecordListener, AutoCloseable {
     }
 
     @Override
-    public void record(MarcRecord record) {
-        currentWriter.record(record);
+    public void beginCollection() {
+        if (currentWriter != null) {
+            currentWriter.beginCollection();
+        }
+    }
 
-        if (++recordsInCurrentFile == recordsPerFile) {
+    @Override
+    public void record(MarcRecord record) {
+        if (recordsInCurrentFile >= recordsPerFile) {
             rotateWriter();
             recordsInCurrentFile = 0;
+        }
+
+        currentWriter.record(record);
+        recordsInCurrentFile++;
+    }
+
+    @Override
+    public void endCollection() {
+        if (currentWriter != null) {
+            currentWriter.endCollection();
         }
     }
 
     @SneakyThrows(IOException.class)
     private void rotateWriter() {
-        closeWriter();
+        if (currentWriter != null) {
+            currentWriter.endCollection();
+            closeWriter();
+        }
         currentWriter = writerFactory.create(fileIndex++);
+        currentWriter.beginCollection();
     }
 
     @Override
@@ -49,6 +68,7 @@ public class SplitWriter implements MarcRecordListener, AutoCloseable {
     private void closeWriter() {
         if (currentWriter == null)
             return;
+        currentWriter.flush();
         currentWriter.close();
         currentWriter = null;
     }

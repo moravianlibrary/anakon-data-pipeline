@@ -15,7 +15,7 @@ public class InjectorFactory {
     public static Module[] productionModules() {
         return new Module[] {
                 new HttpModule(),
-                new ParserModule(),
+                new ParserModule()
         };
     }
 

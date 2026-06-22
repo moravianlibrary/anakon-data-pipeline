@@ -1,6 +1,7 @@
 package cz.trinera.anakon.data_importer.download;
 
 import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
 
@@ -15,10 +16,10 @@ import java.nio.file.Path;
 import static java.net.http.HttpResponse.BodyHandlers;
 
 @Slf4j
+@RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class Downloader {
 
-    @Inject
-    private HttpClient httpClient;
+    private final HttpClient httpClient;
 
     public Path downloadFile(URI url, Path destinationPath) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
