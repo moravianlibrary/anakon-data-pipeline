@@ -16,7 +16,7 @@ import java.nio.file.StandardCopyOption;
 public class TarUnpacker implements ArchiveUnpacker {
 
     @Override
-    public void unpack(Path sourcePath, Path outputDir) throws Exception {
+    public void unpack(Path sourcePath, Path outputDir) throws IOException {
         try (InputStream fileInputStream = Files.newInputStream(sourcePath);
              InputStream inputStream = new BufferedInputStream(fileInputStream)) {
 

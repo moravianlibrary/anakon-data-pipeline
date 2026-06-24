@@ -9,10 +9,12 @@ import cz.trinera.anakon.data_importer.process.record.writer.JsonWriter;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.xbib.marc.MarcRecord;
 
 import java.io.IOException;
 
+@Slf4j
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class RecordProcessor implements InlineMarcRecordListener {
 
@@ -23,6 +25,8 @@ public class RecordProcessor implements InlineMarcRecordListener {
     @Override
     @SneakyThrows(IOException.class)
     public void record(MarcRecord marcRecord) {
+        log.info("Processing record {}", marcRecord);
+
         Issues issues = validator.validate(marcRecord);
 
         Record record = mapper.map(marcRecord, issues);

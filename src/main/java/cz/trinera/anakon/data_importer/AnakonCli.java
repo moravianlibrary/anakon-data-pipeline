@@ -3,7 +3,10 @@ package cz.trinera.anakon.data_importer;
 import cz.trinera.anakon.data_importer.common.inject.GuiceCliFactory;
 import cz.trinera.anakon.data_importer.common.inject.InjectorFactory;
 import cz.trinera.anakon.data_importer.download.DownloadCommand;
+import cz.trinera.anakon.data_importer.index.IndexCommand;
 import cz.trinera.anakon.data_importer.legacy.Utils;
+import cz.trinera.anakon.data_importer.process.ProcessCommand;
+import cz.trinera.anakon.data_importer.run.RunCommand;
 import cz.trinera.anakon.data_importer.split.SplitCommand;
 import lombok.extern.slf4j.Slf4j;
 import picocli.CommandLine;
@@ -22,7 +25,9 @@ import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIS
         subcommands = {
                 DownloadCommand.class,
                 SplitCommand.class,
-                //IndexCommand.class,
+                ProcessCommand.class,
+                IndexCommand.class,
+                RunCommand.class,
         })
 public class AnakonCli implements Runnable {
 

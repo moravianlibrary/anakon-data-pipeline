@@ -5,7 +5,7 @@ import java.nio.file.Path;
 
 public interface ArchiveUnpacker {
 
-    void unpack(Path archivePath, Path outputDir) throws Exception;
+    void unpack(Path archivePath, Path outputDir) throws IOException;
 
     /**
      * Resolves the entry path against the output directory and prevents "Zip Slip".

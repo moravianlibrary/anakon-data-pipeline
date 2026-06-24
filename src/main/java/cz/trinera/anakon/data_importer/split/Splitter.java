@@ -22,6 +22,10 @@ public class Splitter {
     public void splitFile(Path inputFile, Path outputDir, int recordsPerFile) throws IOException {
         log.info("Splitting file {}. Each file will have {} records", inputFile, recordsPerFile);
 
+        if (inputFile.toFile().isDirectory()) {
+            throw new IllegalArgumentException("Input file must be a regular file");
+        }
+
         try (SplitWriter splittingListener = createSplitWriter(inputFile, outputDir, recordsPerFile);
              InputStream inputStream = Files.newInputStream(inputFile)) {
 

@@ -20,7 +20,7 @@ public enum ArchiveFormat {
                     return format;
             }
         }
-        throw new IllegalArgumentException("Unknown archive format: " + extension);
+        throw new IllegalArgumentException("Unknown archive format for extension: " + extension);
     }
 
 }

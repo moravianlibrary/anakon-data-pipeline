@@ -23,17 +23,19 @@ public class Processor {
     private final MarcParsers parsers;
     private final RecordProcessor recordProcessor;
 
-    public void processDirectory(Path inputDir) throws IOException {
+    public void processDirectory(Path inputDir, ProcessContext context) throws IOException {
         File[] files = Objects.requireNonNull(inputDir.toFile().listFiles((_, _) -> true));
         Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
 
         for (File file : files) {
-            processFile(file.toPath());
+            processFile(file.toPath(), context);
         }
     }
 
-    public void processFile(Path inputFile) throws IOException {
+    public void processFile(Path inputFile, ProcessContext context) throws IOException {
         log.info("Processing file {}.", inputFile);
+
+        ProcessContextProvider.set(context);
 
         try (InputStream inputStream = Files.newInputStream(inputFile)) {
             MarcParser marcParser = parsers.getParserForFile(inputFile);

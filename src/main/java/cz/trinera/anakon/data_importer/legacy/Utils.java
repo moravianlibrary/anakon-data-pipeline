@@ -1,16 +1,8 @@
 package cz.trinera.anakon.data_importer.legacy;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
-import co.elastic.clients.json.jackson.JacksonJsonpMapper;
-import co.elastic.clients.transport.ElasticsearchTransport;
-import co.elastic.clients.transport.rest_client.RestClientTransport;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import org.apache.http.HttpHost;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.elasticsearch.client.RestClient;
 import org.slf4j.Logger;
 import org.xbib.marc.MarcField;
 import org.xbib.marc.MarcRecord;
@@ -28,6 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class Utils {
 
     public static ElasticsearchClient createElasticClient(Properties props, ObjectMapper mapper) {
+        /*
         String serverUrl = props.getProperty("es.url");
         String user = props.getProperty("es.username");
         String password = props.getProperty("es.password");
@@ -50,6 +43,8 @@ public class Utils {
         ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
 
         return new ElasticsearchClient(transport);
+         */
+        return null;
     }
 
     public static void stopElasticsearchClient(ElasticsearchClient esClient) {

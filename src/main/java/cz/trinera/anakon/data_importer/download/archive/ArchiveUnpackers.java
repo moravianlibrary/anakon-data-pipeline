@@ -5,9 +5,12 @@ import cz.trinera.anakon.data_importer.download.archive.unpacker.TarUnpacker;
 import cz.trinera.anakon.data_importer.download.archive.unpacker.ZipUnpacker;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.nio.file.Path;
 
+@Slf4j
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class ArchiveUnpackers {
 
@@ -17,7 +20,9 @@ public class ArchiveUnpackers {
     private final TarUnpacker tarUnpacker;
     private final GzipUnpacker gzipUnpacker;
 
-    public ArchiveUnpacker resolveUnpacker(Path archivePath) throws Exception {
+    public ArchiveUnpacker resolveUnpacker(Path archivePath) throws IOException {
+        log.info("Resolving unpacker for {}", archivePath);
+
         ArchiveFormat archiveFormat = archiveDetector.detectFormat(archivePath);
 
         return switch (archiveFormat) {

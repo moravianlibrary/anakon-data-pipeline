@@ -1,0 +1,58 @@
+package cz.trinera.anakon.data_importer.index;
+
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch.core.BulkRequest;
+import co.elastic.clients.elasticsearch.core.BulkResponse;
+import cz.trinera.anakon.data_importer.common.elastic.ElasticClientFactory;
+import cz.trinera.anakon.data_importer.index.elastic.BulkRequestBuilder;
+import cz.trinera.anakon.data_importer.index.elastic.ElasticChangesCounter;
+import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.*;
+
+@Slf4j
+@RequiredArgsConstructor(onConstructor_ = {@Inject})
+public class Indexer {
+
+    private final JsonLinesReader linesReader;
+    private final BulkRequestBuilder bulkRequestBuilder;
+    private final ElasticClientFactory esClientFactory;
+    private final ElasticChangesCounter changesCounter;
+
+    public void indexDirectory(Path inputDirectory, Properties config) throws IOException {
+        if (inputDirectory.toFile().isFile()) {
+            throw new IllegalArgumentException("Input must be a directory");
+        }
+
+        File[] files = Objects.requireNonNull(inputDirectory.toFile().listFiles((_, _) -> true));
+        Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
+
+        for (File file : files) {
+            indexFile(file.toPath(), config);
+        }
+    }
+
+    public void indexFile(Path inputFile, Properties config) throws IOException {
+        log.info("Indexing file {}.", inputFile);
+
+        if (inputFile.toFile().isDirectory()) {
+            throw new IllegalArgumentException("Input must be a file");
+        }
+
+        List<Map<String, Object>> lines = linesReader.readFile(inputFile);
+
+        String indexName = config.getProperty("es.index");
+        BulkRequest bulkRequest = bulkRequestBuilder.buildRequest(indexName, lines);
+
+        ElasticsearchClient esClient = esClientFactory.createClient(config);
+        BulkResponse response = esClient.bulk(bulkRequest);
+        ElasticChangesCounter.ElasticDiff changes = changesCounter.calculateChange(response.items());
+        log.info("{} changes detected.", changes);
+    }
+
+}

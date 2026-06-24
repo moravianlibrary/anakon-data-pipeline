@@ -1,9 +1,6 @@
 package cz.trinera.anakon.data_importer.process.record.domain.field;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonKey;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
@@ -11,10 +8,17 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public record DataField(
-        @JsonKey String tag,
-        char ind1,
-        char ind2,
-        @JsonIgnore List<Subfield> subfields
+        @JsonKey
+        String tag,
+
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Character ind1,
+
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Character ind2,
+
+        @JsonIgnore // we serialize this by this.subfieldMap()
+        List<Subfield> subfields
 ) implements Field {
 
     @JsonAnyGetter

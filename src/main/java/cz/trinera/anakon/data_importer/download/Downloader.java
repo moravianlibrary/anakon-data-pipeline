@@ -13,22 +13,24 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static java.net.http.HttpResponse.BodyHandlers;
-
 @Slf4j
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class Downloader {
 
     private final HttpClient httpClient;
 
-    public Path downloadFile(URI url, Path destinationPath) throws IOException, InterruptedException {
+    public Path downloadFile(URI url, Path destinationDir) throws IOException, InterruptedException {
+        if (destinationDir.toFile().isFile()) {
+            throw new IllegalArgumentException("Destination "+ destinationDir +" must be a directory");
+        }
+
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(url)
                 .GET()
                 .build();
 
-        Files.createDirectories(destinationPath.getParent());
-        HttpResponse<Path> response = httpClient.send(request, BodyHandlers.ofFile(destinationPath));
+        Files.createDirectories(destinationDir.getParent());
+        HttpResponse<Path> response = httpClient.send(request, DirectoryDownloadHandler.of(destinationDir, url));
 
         if (response.statusCode() != HttpStatus.SC_OK) {
             throw new DownloadFailedException("Download failed with HTTP " + response.statusCode());

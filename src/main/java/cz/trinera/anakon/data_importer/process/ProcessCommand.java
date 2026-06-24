@@ -33,21 +33,17 @@ public class ProcessCommand implements Callable<Integer> {
     public Set<String> additionalControlFields = Set.of();
 
     @Inject
-    ProcessContext context;
-
-    @Inject
     Processor processor;
 
     @Override
     public Integer call() throws IOException {
 
-        context.initialize(library, base, inputPath, outputPath, additionalControlFields);
-        context.setLibrary(library);
+        ProcessContext context = new ProcessContext(library, base, inputPath, outputPath, additionalControlFields);
 
         if (Files.isDirectory(inputPath)) {
-            processor.processDirectory(inputPath);
+            processor.processDirectory(inputPath, context);
         } else {
-            processor.processFile(inputPath);
+            processor.processFile(inputPath, context);
         }
 
         return ExitCode.OK;
