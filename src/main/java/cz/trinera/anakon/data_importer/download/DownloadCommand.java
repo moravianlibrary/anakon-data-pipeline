@@ -8,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.concurrent.Callable;
 
 import static picocli.CommandLine.*;
@@ -35,16 +34,12 @@ public class DownloadCommand implements Callable<Integer> {
     public Integer call() throws IOException, InterruptedException {
         log.info("Downloading...");
 
-        Path downloadedArchive = downloader.downloadFile(url, outputDir.resolve(getFilename(url)));
+        Path downloadedArchive = downloader.downloadFile(url, outputDir);
 
         ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedArchive);
         unpacker.unpack(downloadedArchive, outputDir);
 
         return ExitCode.OK;
-    }
-
-    private String getFilename(URI uri) {
-        return Paths.get(uri.getPath()).getFileName().toString();
     }
 }
 

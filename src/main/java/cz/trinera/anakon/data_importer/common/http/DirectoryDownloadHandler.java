@@ -1,4 +1,6 @@
-package cz.trinera.anakon.data_importer.download;
+package cz.trinera.anakon.data_importer.common.http;
+
+import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
 import java.net.http.HttpResponse;
@@ -13,6 +15,7 @@ import java.util.regex.Pattern;
  * It automatically attempts to infer the filename from the HTTP headers,
  * falling back to the URL path, and finally a default name.
  */
+@Slf4j
 public class DirectoryDownloadHandler implements HttpResponse.BodyHandler<Path> {
 
     private static final String DEFAULT_FILENAME = "downloaded_file.tmp";
@@ -35,7 +38,7 @@ public class DirectoryDownloadHandler implements HttpResponse.BodyHandler<Path> 
         String filename = determineFilename(responseInfo);
         Path destination = targetDirectory.resolve(filename);
 
-        System.out.println("Determined filename: " + filename);
+        log.debug("Determined filename: " + filename);
         return HttpResponse.BodySubscribers.ofFile(destination);
     }
 

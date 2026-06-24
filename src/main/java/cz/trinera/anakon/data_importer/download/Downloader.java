@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.download;
 
+import cz.trinera.anakon.data_importer.common.http.DirectoryDownloadHandler;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

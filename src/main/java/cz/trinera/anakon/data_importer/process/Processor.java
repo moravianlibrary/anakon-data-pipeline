@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -25,7 +26,10 @@ public class Processor {
 
     public void processDirectory(Path inputDir, ProcessContext context) throws IOException {
         File[] files = Objects.requireNonNull(inputDir.toFile().listFiles((_, _) -> true));
-        Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
+        Arrays.sort(files, Comparator.comparing(f -> {
+            String digits = f.getName().replaceAll("[^0-9]", "");
+            return digits.isEmpty() ? BigInteger.ZERO : new BigInteger(digits);
+        }));
 
         for (File file : files) {
             processFile(file.toPath(), context);

@@ -5,6 +5,7 @@ import picocli.CommandLine;
 import java.time.LocalDate;
 
 public class DateOptions {
+
     @CommandLine.Option(names = {"-d", "--date"}, description = "Specific export date (format: yyyy-MM-dd)")
     LocalDate exportDate;
 
