@@ -8,7 +8,9 @@ import cz.trinera.anakon.data_importer.process.Processor;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 
+import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
@@ -51,6 +53,7 @@ public class RunRemoteCommand implements Callable<Integer> {
         Path unpackDirectory = parent.outputPath.resolve("download", parent.base);
         Path splitPath = parent.outputPath.resolve("split/" + parent.base);
         Path processedPath = parent.outputPath.resolve("processed/" + parent.base);
+        cleanDirectoriesBeforeRun(downloadDirectory, unpackDirectory, splitPath, processedPath);
 
         Path downloadedFile = downloader.downloadFile(url, downloadDirectory);
 
@@ -60,5 +63,12 @@ public class RunRemoteCommand implements Callable<Integer> {
         parent.runInDirectory(unpackDirectory, splitPath, processedPath);
 
         return ExitCode.OK;
+    }
+
+    private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path unpackDirectory, Path splitPath, Path processedPath) throws IOException {
+        FileUtils.deleteDirectory(downloadDirectory.toFile());
+        FileUtils.deleteDirectory(unpackDirectory.toFile());
+        FileUtils.deleteDirectory(splitPath.toFile());
+        FileUtils.deleteDirectory(processedPath.toFile());
     }
 }

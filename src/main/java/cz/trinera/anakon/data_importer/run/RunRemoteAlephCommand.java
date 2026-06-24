@@ -9,7 +9,9 @@ import cz.trinera.anakon.data_importer.process.Processor;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -56,6 +58,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         Path downloadDirectory = rootParent.outputPath.resolve("download", rootParent.base);
         Path splitDirectory = rootParent.outputPath.resolve("split", rootParent.base);
         Path processedPath = rootParent.outputPath.resolve("processed/" + rootParent.base);
+        cleanDirectoriesBeforeRun(downloadDirectory, splitDirectory, processedPath);
 
         List<Path> paths = alephDownloader.downloadFromDate(parent.url, setId, fromDate.atStartOfDay(), downloadDirectory);
 
@@ -76,6 +79,12 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         indexer.indexDirectory(processedPath, rootParent.config);
 
         return ExitCode.OK;
+    }
+
+    private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path splitDirectory, Path processedPath) throws IOException {
+        FileUtils.deleteDirectory(downloadDirectory.toFile());
+        FileUtils.deleteDirectory(splitDirectory.toFile());
+        FileUtils.deleteDirectory(processedPath.toFile());
     }
 
 }

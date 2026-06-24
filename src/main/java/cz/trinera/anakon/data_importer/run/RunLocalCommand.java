@@ -1,7 +1,9 @@
 package cz.trinera.anakon.data_importer.run;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
 
@@ -20,9 +22,15 @@ public class RunLocalCommand implements Callable<Integer> {
     public Integer call() throws Exception {
         Path splitPath = parent.outputPath.resolve("split/" + parent.base);
         Path processedPath = parent.outputPath.resolve("processed/" + parent.base);
+        cleanDirectoriesBeforeRun(splitPath, processedPath);
 
         parent.runInDirectory(parent.pathToFile.getParent(), splitPath, processedPath);
 
         return ExitCode.OK;
+    }
+
+    private static void cleanDirectoriesBeforeRun(Path splitPath, Path processedPath) throws IOException {
+        FileUtils.deleteDirectory(splitPath.toFile());
+        FileUtils.deleteDirectory(processedPath.toFile());
     }
 }
