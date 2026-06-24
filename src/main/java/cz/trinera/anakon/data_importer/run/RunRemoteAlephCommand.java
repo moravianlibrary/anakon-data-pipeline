@@ -28,9 +28,6 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
     @ParentCommand
     public RunRemoteCommand parent;
 
-    @Option(names = {"-s", "--set"}, required = true, description = "Aleph set")
-    public String setId;
-
     @Option(names = {"-d", "--date", "--from"},
             description = "Export date. Can be 'today', 'yesterday', 'N' (days ago), or 'yyyy-MM-dd'",
             converter = FlexibleDateConverter.class)
@@ -60,7 +57,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         Path processedPath = rootParent.outputPath.resolve("processed/" + rootParent.base);
         cleanDirectoriesBeforeRun(downloadDirectory, splitDirectory, processedPath);
 
-        List<Path> paths = alephDownloader.downloadFromDate(parent.url, setId, fromDate.atStartOfDay(), downloadDirectory);
+        List<Path> paths = alephDownloader.downloadFromDate(parent.url, rootParent.base, fromDate.atStartOfDay(), downloadDirectory);
 
         for (Path path : paths) {
             splitter.splitFile(path, splitDirectory, 5000);

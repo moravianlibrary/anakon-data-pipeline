@@ -30,7 +30,7 @@ public class Downloader {
                 .GET()
                 .build();
 
-        Files.createDirectories(destinationDir.getParent());
+        Files.createDirectories(destinationDir);
         HttpResponse<Path> response = httpClient.send(request, DirectoryDownloadHandler.of(destinationDir, url));
 
         if (response.statusCode() != HttpStatus.SC_OK) {
