@@ -1,6 +1,7 @@
 package cz.trinera.anakon.data_importer.common;
 
 import cz.trinera.anakon.data_importer.common.inject.GuiceCliFactory;
+import cz.trinera.anakon.data_importer.common.inject.TestInjectorFactory;
 import picocli.CommandLine;
 
 public class TestCommandFactory {

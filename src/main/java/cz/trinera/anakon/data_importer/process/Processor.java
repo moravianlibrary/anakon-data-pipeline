@@ -1,0 +1,43 @@
+package cz.trinera.anakon.data_importer.process;
+
+import cz.trinera.anakon.data_importer.common.marc.parser.MarcParser;
+import cz.trinera.anakon.data_importer.common.marc.parser.MarcParsers;
+import cz.trinera.anakon.data_importer.process.record.RecordProcessor;
+import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Objects;
+
+@Slf4j
+@RequiredArgsConstructor(onConstructor_ = {@Inject})
+public class Processor {
+
+    private final MarcParsers parsers;
+    private final RecordProcessor recordProcessor;
+
+    public void processDirectory(Path inputDir) throws IOException {
+        File[] files = Objects.requireNonNull(inputDir.toFile().listFiles((_, _) -> true));
+        Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
+
+        for (File file : files) {
+            processFile(file.toPath());
+        }
+    }
+
+    public void processFile(Path inputFile) throws IOException {
+        log.info("Processing file {}.", inputFile);
+
+        try (InputStream inputStream = Files.newInputStream(inputFile)) {
+            MarcParser marcParser = parsers.getParserForFile(inputFile);
+            marcParser.parse(inputStream, recordProcessor);
+        }
+    }
+}
