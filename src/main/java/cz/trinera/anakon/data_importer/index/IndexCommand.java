@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 import java.util.concurrent.Callable;
 
+import static cz.trinera.anakon.data_importer.index.elastic.ElasticChangesCounter.ElasticDiff;
 import static picocli.CommandLine.Command;
 import static picocli.CommandLine.Option;
 
@@ -39,11 +40,15 @@ public class IndexCommand implements Callable<Integer> {
     @Override
     public Integer call() throws Exception {
 
+        ElasticDiff totalChanges;
+
         if (Files.isDirectory(inputPath)) {
-            indexer.indexDirectory(inputPath, config);
+            totalChanges = indexer.indexDirectory(inputPath, config);
         } else {
-            indexer.indexFile(inputPath, config);
+            totalChanges = indexer.indexFile(inputPath, config);
         }
+
+        log.info("Total changes: {}", totalChanges);
 
         return ExitCode.OK;
     }

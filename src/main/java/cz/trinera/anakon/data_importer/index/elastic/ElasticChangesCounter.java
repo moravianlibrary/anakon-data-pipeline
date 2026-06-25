@@ -20,6 +20,7 @@ public class ElasticChangesCounter {
                     case "created" -> created++;
                     case "updated" -> updated++;
                     case "deleted" -> deleted++;
+                    default -> throw new UnsupportedOperationException("Unknown result " + item.result());
                 }
             }
         }
@@ -39,6 +40,10 @@ public class ElasticChangesCounter {
                     this.deleted + other.deleted,
                     this.failed + other.failed
             );
+        }
+
+        public static ElasticDiff empty() {
+            return new ElasticDiff(0, 0, 0, 0);
         }
     }
 

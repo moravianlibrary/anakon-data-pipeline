@@ -26,7 +26,7 @@ public class Indexer {
     private final ElasticClientFactory esClientFactory;
     private final ElasticChangesCounter changesCounter;
 
-    public void indexDirectory(Path inputDirectory, Properties config) throws IOException {
+    public ElasticDiff indexDirectory(Path inputDirectory, Properties config) throws IOException {
         if (inputDirectory.toFile().isFile()) {
             throw new IllegalArgumentException("Input must be a directory");
         }
@@ -34,12 +34,15 @@ public class Indexer {
         File[] files = Objects.requireNonNull(inputDirectory.toFile().listFiles((_, _) -> true));
         Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
 
+        ElasticDiff totalDiff = ElasticDiff.empty();
         for (File file : files) {
-            indexFile(file.toPath(), config);
+            ElasticDiff changes = indexFile(file.toPath(), config);
+            totalDiff.merge(changes);
         }
+        return totalDiff;
     }
 
-    public void indexFile(Path inputFile, Properties config) throws IOException {
+    public ElasticDiff indexFile(Path inputFile, Properties config) throws IOException {
         log.info("Indexing file {}.", inputFile);
 
         if (inputFile.toFile().isDirectory()) {
@@ -48,16 +51,17 @@ public class Indexer {
 
         List<Map<String, Object>> lines = linesReader.readFile(inputFile);
 
-        batchIndex(config, lines);
+        return batchIndex(config, lines);
     }
 
-    private void batchIndex(Properties config, List<Map<String, Object>> lines) throws IOException {
+    private ElasticDiff batchIndex(Properties config, List<Map<String, Object>> lines) throws IOException {
         String batchSizeProp = config.getProperty("es.batchSize");
         int batchSize = (batchSizeProp != null) ? Integer.parseInt(batchSizeProp) : 1000;
 
         ElasticsearchClient esClient = esClientFactory.createClient(config);
         String indexName = config.getProperty("es.index");
 
+        ElasticDiff totalDiff = ElasticDiff.empty();
         for (int i = 0; i < lines.size(); i += batchSize) {
             int end = Math.min(lines.size(), i + batchSize);
 
@@ -68,7 +72,10 @@ public class Indexer {
             BulkResponse response = esClient.bulk(bulkRequest);
             ElasticDiff changes = changesCounter.calculateChange(response.items());
             log.info("{} changes detected.", changes);
+
+            totalDiff = totalDiff.merge(changes);
         }
+        return totalDiff;
     }
 
 }

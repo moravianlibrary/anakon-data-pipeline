@@ -67,6 +67,7 @@ public class RunRemoteCommand implements Callable<Integer> {
     public Integer call() throws Exception {
         if (url.contains("{}")) {
             url = fillInDate(url, format);
+            System.out.println("[*] Modified url to: " + url);
         }
 
         Path downloadDirectory = parent.outputPath.resolve("download", parent.base);
@@ -75,8 +76,10 @@ public class RunRemoteCommand implements Callable<Integer> {
         Path processedPath = parent.outputPath.resolve("processed/" + parent.base);
         cleanDirectoriesBeforeRun(downloadDirectory, unpackDirectory, splitPath, processedPath);
 
+        System.out.println("[*] Downloading to: " + downloadDirectory);
         Path downloadedFile = downloader.downloadFile(URI.create(url), downloadDirectory);
 
+        System.out.println("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
         ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
         unpacker.unpack(downloadedFile, unpackDirectory);
 

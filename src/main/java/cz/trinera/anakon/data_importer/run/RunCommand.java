@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 import java.util.Set;
 
+import static cz.trinera.anakon.data_importer.index.elastic.ElasticChangesCounter.ElasticDiff;
 import static picocli.CommandLine.*;
 
 @Slf4j
@@ -72,6 +73,8 @@ public class RunCommand implements Runnable {
     private Indexer indexer;
 
     public void runInDirectory(Path inputDirectory, Path splitPath, Path processedPath) throws IOException {
+
+        System.out.println("[*] Splitting " + inputDirectory + " files to: " + splitPath);
         splitter.splitFile(inputDirectory.resolve(pathToFile), splitPath, recordsPerFile);
 
         ProcessContext context = new ProcessContext(
@@ -83,9 +86,12 @@ public class RunCommand implements Runnable {
                 additionalControlFields
         );
 
+        System.out.println("[*] Processing " + splitPath + " files to: " + processedPath);
         processor.processDirectory(splitPath, context);
 
-        indexer.indexDirectory(processedPath, config);
+        System.out.println("[*] Indexing " + processedPath + " files to elastic");
+        ElasticDiff totalChanges = indexer.indexDirectory(processedPath, config);
+        log.info("Total changes: {}", totalChanges);
     }
 
     @Override

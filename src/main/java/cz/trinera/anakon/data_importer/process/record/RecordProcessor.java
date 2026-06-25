@@ -24,7 +24,7 @@ public class RecordProcessor {
 
     @SneakyThrows(IOException.class)
     public void record(MarcRecord marcRecord, ProcessContext context) {
-        log.info("Processing record {}", marcRecord);
+        log.debug("Processing record {}", marcRecord);
 
         Issues issues = validator.validate(marcRecord, context);
 
