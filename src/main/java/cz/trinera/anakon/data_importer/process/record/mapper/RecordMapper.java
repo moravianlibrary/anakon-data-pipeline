@@ -6,7 +6,6 @@ import cz.trinera.anakon.data_importer.process.record.domain.Metadata;
 import cz.trinera.anakon.data_importer.process.record.domain.Record;
 import cz.trinera.anakon.data_importer.process.record.domain.field.Field;
 import cz.trinera.anakon.data_importer.process.record.validate.Issues;
-import jakarta.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import org.xbib.marc.MarcField;
 import org.xbib.marc.MarcRecord;
@@ -19,17 +18,14 @@ import java.util.List;
 public class RecordMapper {
 
     private final FieldMapper fieldMapper;
-    private final Provider<ProcessContext> contextProvider;
     private final Clock clock;
 
-    public Record map(MarcRecord marcRecord, Issues issues) {
-        ProcessContext context = contextProvider.get();
-
+    public Record map(MarcRecord marcRecord, Issues issues, ProcessContext context) {
         String id = buildId(marcRecord, context);
         String leader = marcRecord.getRecordLabel().toString();
         Metadata metadata = mapMetadata(context);
 
-        List<Field> fields = mapFields(marcRecord.getFields());
+        List<Field> fields = mapFields(marcRecord.getFields(), context);
 
         return new Record(id, leader, metadata, fields, issues.getIssues());
     }
@@ -48,14 +44,14 @@ public class RecordMapper {
         return new Metadata(
                 context.library(),
                 context.base(),
-                context.sourceFile().getFileName().toString(),
+                context.sourcePath().getFileName().toString(),
                 LocalDateTime.now(clock).toString()
         );
     }
 
-    private List<Field> mapFields(List<MarcField> marcFields) {
+    private List<Field> mapFields(List<MarcField> marcFields, ProcessContext context) {
         return marcFields.stream()
-                .map(fieldMapper::map)
+                .map(field -> fieldMapper.map(field, context))
                 .toList();
     }
 

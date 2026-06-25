@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.process;
 
+import cz.trinera.anakon.data_importer.common.marc.InlineMarcRecordListener;
 import cz.trinera.anakon.data_importer.common.marc.parser.MarcParser;
 import cz.trinera.anakon.data_importer.common.marc.parser.MarcParsers;
 import cz.trinera.anakon.data_importer.process.record.RecordProcessor;
@@ -39,11 +40,15 @@ public class Processor {
     public void processFile(Path inputFile, ProcessContext context) throws IOException {
         log.info("Processing file {}.", inputFile);
 
-        ProcessContextProvider.set(context);
+        context = context.withSourceFile(inputFile);
 
         try (InputStream inputStream = Files.newInputStream(inputFile)) {
             MarcParser marcParser = parsers.getParserForFile(inputFile);
-            marcParser.parse(inputStream, recordProcessor);
+            marcParser.parse(inputStream, processRecord(context));
         }
+    }
+
+    private InlineMarcRecordListener processRecord(ProcessContext context) {
+        return record -> recordProcessor.record(record, context);
     }
 }

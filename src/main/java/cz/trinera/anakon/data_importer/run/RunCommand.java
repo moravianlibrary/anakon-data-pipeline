@@ -79,6 +79,7 @@ public class RunCommand implements Runnable {
                 base,
                 splitPath,
                 processedPath,
+                processedPath,
                 additionalControlFields
         );
 

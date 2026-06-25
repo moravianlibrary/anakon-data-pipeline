@@ -38,7 +38,7 @@ public class ProcessCommand implements Callable<Integer> {
     @Override
     public Integer call() throws IOException {
 
-        ProcessContext context = new ProcessContext(library, base, inputPath, outputPath, additionalControlFields);
+        ProcessContext context = new ProcessContext(library, base, inputPath, inputPath, outputPath, additionalControlFields);
 
         if (Files.isDirectory(inputPath)) {
             processor.processDirectory(inputPath, context);

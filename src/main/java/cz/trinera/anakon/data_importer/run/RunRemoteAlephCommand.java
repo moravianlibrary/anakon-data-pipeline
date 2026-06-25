@@ -69,6 +69,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
                 rootParent.base,
                 splitDirectory,
                 processedPath,
+                processedPath,
                 rootParent.additionalControlFields
         );
 

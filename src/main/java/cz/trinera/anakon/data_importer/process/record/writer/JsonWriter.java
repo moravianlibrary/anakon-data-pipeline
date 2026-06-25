@@ -7,8 +7,6 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import cz.trinera.anakon.data_importer.process.ProcessContext;
 import cz.trinera.anakon.data_importer.process.record.domain.Record;
 import jakarta.inject.Inject;
-import jakarta.inject.Provider;
-import jakarta.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
@@ -17,20 +15,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-@Singleton
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class JsonWriter implements AutoCloseable {
 
-    private final Provider<ProcessContext> contextProvider;
     private SequenceWriter writer;
 
     private final ObjectMapper mapper = JsonMapper.builder()
             .addModule(new JavaTimeModule())
             .build();
 
-    public void writeLine(Record record) throws IOException {
-        ProcessContext context = contextProvider.get();
-
+    public void writeLine(Record record, ProcessContext context) throws IOException {
         Path targetPath = context.outputDirectory().resolve(context.sourceFile().getFileName() + ".jsonl");
         Files.createDirectories(targetPath.getParent());
 

@@ -15,6 +15,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
 
+import static cz.trinera.anakon.data_importer.index.elastic.ElasticChangesCounter.*;
+
 @Slf4j
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class Indexer {
@@ -46,13 +48,27 @@ public class Indexer {
 
         List<Map<String, Object>> lines = linesReader.readFile(inputFile);
 
-        String indexName = config.getProperty("es.index");
-        BulkRequest bulkRequest = bulkRequestBuilder.buildRequest(indexName, lines);
+        batchIndex(config, lines);
+    }
+
+    private void batchIndex(Properties config, List<Map<String, Object>> lines) throws IOException {
+        String batchSizeProp = config.getProperty("es.batchSize");
+        int batchSize = (batchSizeProp != null) ? Integer.parseInt(batchSizeProp) : 1000;
 
         ElasticsearchClient esClient = esClientFactory.createClient(config);
-        BulkResponse response = esClient.bulk(bulkRequest);
-        ElasticChangesCounter.ElasticDiff changes = changesCounter.calculateChange(response.items());
-        log.info("{} changes detected.", changes);
+        String indexName = config.getProperty("es.index");
+
+        for (int i = 0; i < lines.size(); i += batchSize) {
+            int end = Math.min(lines.size(), i + batchSize);
+
+            List<Map<String, Object>> batch = lines.subList(i, end);
+
+            BulkRequest bulkRequest = bulkRequestBuilder.buildRequest(indexName, batch);
+
+            BulkResponse response = esClient.bulk(bulkRequest);
+            ElasticDiff changes = changesCounter.calculateChange(response.items());
+            log.info("{} changes detected.", changes);
+        }
     }
 
 }
