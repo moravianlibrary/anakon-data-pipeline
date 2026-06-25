@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.run;
 
+import cz.trinera.anakon.data_importer.common.time.FlexibleDateConverter;
 import cz.trinera.anakon.data_importer.download.Downloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpacker;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
@@ -13,9 +14,12 @@ import org.apache.commons.io.FileUtils;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.concurrent.Callable;
 
 import static picocli.CommandLine.*;
+import static picocli.CommandLine.Model.CommandSpec;
 
 @Slf4j
 @Command(name = "remote",
@@ -29,8 +33,20 @@ public class RunRemoteCommand implements Callable<Integer> {
     @ParentCommand
     public RunCommand parent;
 
-    @Option(names = {"-u", "--url"}, required = true, description = "Url to download", scope = ScopeType.INHERIT)
-    public URI url;
+    @Option(names = {"-u", "--url"}, required = true, description = "The target URL to download. Can contain '{}' to be replaced by the date.", scope = ScopeType.INHERIT)
+    public String url;
+
+    @Option(names = {"-d", "--date", "--from", "--days-ago"},
+            description = "Export date. Can be 'today', 'yesterday', 'N' (days ago), or 'yyyy-MM-dd'",
+            converter = FlexibleDateConverter.class)
+    public LocalDate fromDate = LocalDate.now();
+
+    @Option(names = {"-df", "--format"}, defaultValue = "yyyyMMdd",
+            description = "The date format to use if a relative date is provided. Default: ${DEFAULT-VALUE}")
+    private String format;
+
+    @Spec
+    CommandSpec spec; // Injecting the CommandSpec allows us to throw proper Picocli validation errors
 
     @Inject
     private Downloader downloader;
@@ -49,13 +65,17 @@ public class RunRemoteCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
+        if (url.contains("{}")) {
+            url = fillInDate(url, format);
+        }
+
         Path downloadDirectory = parent.outputPath.resolve("download", parent.base);
         Path unpackDirectory = parent.outputPath.resolve("download", parent.base);
         Path splitPath = parent.outputPath.resolve("split/" + parent.base);
         Path processedPath = parent.outputPath.resolve("processed/" + parent.base);
         cleanDirectoriesBeforeRun(downloadDirectory, unpackDirectory, splitPath, processedPath);
 
-        Path downloadedFile = downloader.downloadFile(url, downloadDirectory);
+        Path downloadedFile = downloader.downloadFile(URI.create(url), downloadDirectory);
 
         ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
         unpacker.unpack(downloadedFile, unpackDirectory);
@@ -63,6 +83,15 @@ public class RunRemoteCommand implements Callable<Integer> {
         parent.runInDirectory(unpackDirectory, splitPath, processedPath);
 
         return ExitCode.OK;
+    }
+
+    private String fillInDate(String url, String format) {
+        if (fromDate == null) {
+            throw new ParameterException(spec.commandLine(), "Error: The '--date' option is required because the provided '--url' contains a '{}' placeholder.");
+        }
+
+        String resolvedDate = DateTimeFormatter.ofPattern(format).format(fromDate);
+        return url.replace("{}", resolvedDate);
     }
 
     private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path unpackDirectory, Path splitPath, Path processedPath) throws IOException {

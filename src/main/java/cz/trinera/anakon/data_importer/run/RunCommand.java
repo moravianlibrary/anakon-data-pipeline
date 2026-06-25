@@ -71,7 +71,6 @@ public class RunCommand implements Runnable {
     @Inject
     private Indexer indexer;
 
-
     public void runInDirectory(Path inputDirectory, Path splitPath, Path processedPath) throws IOException {
         splitter.splitFile(inputDirectory.resolve(pathToFile), splitPath, recordsPerFile);
 

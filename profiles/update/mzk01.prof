@@ -1,5 +1,5 @@
 --library mzk
 --base MZK01
 
---url ...
---file ...
+--url http://aleph.mzk.cz/export/anakon/export-akt-iso-{}.tar.gz
+--file aktualizovane-z30-mzk01.iso

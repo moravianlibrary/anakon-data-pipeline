@@ -47,10 +47,12 @@ public class AnakonCli implements Runnable {
     private static int executeCli(String[] args) {
         GuiceCliFactory guiceFactory = new GuiceCliFactory(InjectorFactory.createInjector());
         CommandLine cmd = new CommandLine(AnakonCli.class, guiceFactory);
+
+        cmd.setOverwrittenOptionsAllowed(true);
         cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
 
         cmd.setExecutionExceptionHandler((ex, commandLine, parseResult) -> {
-            log.error("Failed running command {}", (Object) args, ex);
+            //log.error("Failed running command {}", (Object) args, ex);
             System.err.println("Anakon cli exit: " + ex.getMessage());
             return CommandLine.ExitCode.USAGE;
         });

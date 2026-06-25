@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -28,7 +29,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
     @ParentCommand
     public RunRemoteCommand parent;
 
-    @Option(names = {"-d", "--date", "--from"},
+    @Option(names = {"-d", "--date", "--from", "--days-ago"},
             description = "Export date. Can be 'today', 'yesterday', 'N' (days ago), or 'yyyy-MM-dd'",
             converter = FlexibleDateConverter.class)
     LocalDate fromDate = LocalDate.now();
@@ -57,7 +58,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         Path processedPath = rootParent.outputPath.resolve("processed/" + rootParent.base);
         cleanDirectoriesBeforeRun(downloadDirectory, splitDirectory, processedPath);
 
-        List<Path> paths = alephDownloader.downloadFromDate(parent.url, rootParent.base, fromDate.atStartOfDay(), downloadDirectory);
+        List<Path> paths = alephDownloader.downloadFromDate(URI.create(parent.url), rootParent.base, fromDate.atStartOfDay(), downloadDirectory);
 
         for (Path path : paths) {
             splitter.splitFile(path, splitDirectory, 5000);

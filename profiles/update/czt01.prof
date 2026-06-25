@@ -1,5 +1,5 @@
 --library mzk
 --base CZT01
 
---url ...
---file ...
+--url http://aleph.mzk.cz/export/anakon/export-akt-iso-{}.tar.gz
+--file akutalizovane-czt01.iso

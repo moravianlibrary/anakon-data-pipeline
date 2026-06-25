@@ -34,7 +34,7 @@ public class Downloader {
         HttpResponse<Path> response = httpClient.send(request, DirectoryDownloadHandler.of(destinationDir, url));
 
         if (response.statusCode() != HttpStatus.SC_OK) {
-            throw new DownloadFailedException("Download failed with HTTP " + response.statusCode());
+            throw new DownloadFailedException(String.format("Download of %s failed with HTTP %d", url, response.statusCode()));
         }
 
         return response.body();

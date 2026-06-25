@@ -1,5 +1,6 @@
 --library mzk
 --base MZK01
 
---url ...
---file ...
+--url http://aleph.mzk.cz/export/anakon/export-v-iso-{}.tar.gz
+--date today
+--file mzk01all-z30.iso

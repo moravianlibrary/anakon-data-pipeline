@@ -1,5 +1,6 @@
 --library mzk
 --base CZT01
 
---url ...
---file ...
+--url http://aleph.mzk.cz/export/anakon/export-v-iso-{}.tar.gz
+--date today
+--file czt01all.iso
