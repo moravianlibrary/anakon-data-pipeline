@@ -11,9 +11,11 @@ public record DataField(
         @JsonKey
         String tag,
 
+        @JsonProperty("ind_1")
         @JsonInclude(JsonInclude.Include.NON_NULL)
         Character ind1,
 
+        @JsonProperty("ind_2")
         @JsonInclude(JsonInclude.Include.NON_NULL)
         Character ind2,
 
@@ -22,7 +24,7 @@ public record DataField(
 ) implements Field {
 
     @JsonAnyGetter
-    public Map<Character, List<Subfield>> subfieldMap() {
+    public Map<String, List<Subfield>> subfieldMap() {
         if (subfields == null) return Collections.emptyMap();
         return subfields.stream().collect(Collectors.groupingBy(Subfield::code));
     }
