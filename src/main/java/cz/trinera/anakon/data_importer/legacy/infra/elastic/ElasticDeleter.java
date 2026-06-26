@@ -45,7 +45,7 @@ public class ElasticDeleter implements Closeable, Flushable {
 
     @Override
     public void flush() throws IOException {
-        log.info("Flushing batch of {} ids", buffer.size());
+        log.debug("Flushing batch of {} ids", buffer.size());
 
         if (!buffer.isEmpty()) {
             sendToElastic(buildDeleteRequest(buffer), buffer.size());

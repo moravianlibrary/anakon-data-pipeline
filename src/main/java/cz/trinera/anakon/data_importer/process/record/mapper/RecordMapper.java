@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.process.record.mapper;
 
+import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
 import cz.trinera.anakon.data_importer.process.ProcessContext;
 import cz.trinera.anakon.data_importer.process.record.domain.Metadata;
@@ -10,8 +11,10 @@ import lombok.RequiredArgsConstructor;
 import org.xbib.marc.MarcField;
 import org.xbib.marc.MarcRecord;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
@@ -31,11 +34,11 @@ public class RecordMapper {
     }
 
     private String buildId(MarcRecord marcRecord, ProcessContext context) {
-        List<MarcField> idFields = marcRecord.getFields("001");
+        MarcField idField = marcRecord.getFirst("001");
 
-        String id = idFields.isEmpty()
-                ? String.valueOf(marcRecord.hashCode())
-                : idFields.getLast().getValue();
+        String id = idField.isEmpty()
+                ? Hashing.goodFastHash(32).hashString(marcRecord.toString(), StandardCharsets.UTF_8).toString()
+                : idField.getValue();
 
         return context.library() + ":" + context.base() + ":" + id;
     }
@@ -49,7 +52,7 @@ public class RecordMapper {
         );
     }
 
-    private List<Field> mapFields(List<MarcField> marcFields, ProcessContext context) {
+    private List<Field> mapFields(Collection<MarcField> marcFields, ProcessContext context) {
         return marcFields.stream()
                 .map(field -> fieldMapper.map(field, context))
                 .toList();

@@ -29,7 +29,7 @@ public class MarcIndexer {
     }
 
     public void processDir(Path inputDir) throws IOException {
-        log.info("Processing files in {}", inputDir);
+        log.debug("Processing files in {}", inputDir);
 
         File[] files = Objects.requireNonNull(inputDir.toFile().listFiles((_, _) -> true));
         Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
@@ -40,7 +40,7 @@ public class MarcIndexer {
     }
 
     public void processFile(Path inputFile) throws IOException {
-        log.info("Processing file {}", inputFile);
+        log.debug("Processing file {}", inputFile);
 
         MarcContentHandler handler = new MarcContentHandler()
                 .setMarcRecordListener((MarcRecordListener) record -> {
@@ -57,7 +57,7 @@ public class MarcIndexer {
     }
 
     private void indexXmlFile(Path inputFile, MarcContentHandler writer) throws IOException {
-        log.info("Detected xml file {}", inputFile);
+        log.debug("Detected xml file {}", inputFile);
 
         Marc marc = Marc.builder()
                 .setInputStream(Files.newInputStream(inputFile))
@@ -72,7 +72,7 @@ public class MarcIndexer {
     }
 
     private static void indexBinaryFile(Path inputFile, MarcContentHandler writer) throws IOException {
-        log.info("Detected binary file {}", inputFile);
+        log.debug("Detected binary file {}", inputFile);
 
         Marc marc = Marc.builder()
                 .setInputStream(Files.newInputStream(inputFile))

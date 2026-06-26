@@ -20,6 +20,7 @@ public class ElasticChangesCounter {
                     case "created" -> created++;
                     case "updated" -> updated++;
                     case "deleted" -> deleted++;
+                    case "noop" -> { }
                     default -> throw new UnsupportedOperationException("Unknown result " + item.result());
                 }
             }

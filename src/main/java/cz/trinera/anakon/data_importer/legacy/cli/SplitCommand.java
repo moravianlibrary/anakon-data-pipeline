@@ -30,7 +30,7 @@ public class SplitCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        log.info("Splitting {} to {} with {} records per file...", inputPath, outputPath, recordsPerFile);
+        log.debug("Splitting {} to {} with {} records per file...", inputPath, outputPath, recordsPerFile);
 
         new MarcSplitter(dryRun).splitFile(inputPath, outputPath, recordsPerFile);
 

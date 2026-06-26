@@ -48,7 +48,7 @@ public class IndexCommand implements Callable<Integer> {
             totalChanges = indexer.indexFile(inputPath, config);
         }
 
-        log.info("Total changes: {}", totalChanges);
+        log.debug("Total changes: {}", totalChanges);
 
         return ExitCode.OK;
     }

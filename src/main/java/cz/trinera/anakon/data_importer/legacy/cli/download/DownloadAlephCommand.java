@@ -28,7 +28,7 @@ public class DownloadAlephCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws URISyntaxException, IOException, InterruptedException {
-        log.info("Downloading to {}...", outputPath);
+        log.debug("Downloading to {}...", outputPath);
 
         AlephHttpClient httpConfig = new AlephHttpClient();
         GzipManager gzipManager = new GzipManager();

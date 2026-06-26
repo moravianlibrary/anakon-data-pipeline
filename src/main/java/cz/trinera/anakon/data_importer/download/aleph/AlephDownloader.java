@@ -35,7 +35,7 @@ public class AlephDownloader {
                 break;
             }
 
-            log.info("Resuming from token: {}", resumptionToken.get());
+            log.debug("Resuming from token: {}", resumptionToken.get());
             currentPath = alephClient.listNextRecords(url, resumptionToken.get(), downloadDirectory.resolve(setId + "_" + resumptionToken.get() + ".xml"));
         }
 

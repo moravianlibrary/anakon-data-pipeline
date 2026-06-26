@@ -43,7 +43,7 @@ public class Indexer {
     }
 
     public ElasticDiff indexFile(Path inputFile, Properties config) throws IOException {
-        log.info("Indexing file {}.", inputFile);
+        log.debug("Indexing file {}.", inputFile);
 
         if (inputFile.toFile().isDirectory()) {
             throw new IllegalArgumentException("Input must be a file");
@@ -71,7 +71,7 @@ public class Indexer {
 
             BulkResponse response = esClient.bulk(bulkRequest);
             ElasticDiff changes = changesCounter.calculateChange(response.items());
-            log.info("{} changes detected.", changes);
+            log.debug("{} changes detected.", changes);
 
             totalDiff = totalDiff.merge(changes);
         }

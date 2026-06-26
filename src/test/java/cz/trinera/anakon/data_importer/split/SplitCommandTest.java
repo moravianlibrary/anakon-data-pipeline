@@ -62,4 +62,22 @@ class SplitCommandTest {
                 .as("Binary Marc parser supports").isTrue();
     }
 
+    @Test
+    void call_givenFaultyBinaryFile_splitsCorrectly() throws IOException {
+        CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
+
+        int exitCode = cmd.execute(
+                "--input", "src/test/resources/sbp01-sbp000034239.iso",
+                "--output", tempOutputDir.toString(),
+                "--records", "100"
+        );
+
+        assertThat(exitCode).isEqualTo(ExitCode.OK);
+        assertThat(Files.list(tempOutputDir))
+                .hasSize(1)
+                .containsAnyOf(
+                        tempOutputDir.resolve("sbp01-sbp000034239.iso_p1.m21")
+                );
+    }
+
 }

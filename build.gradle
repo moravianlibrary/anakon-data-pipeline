@@ -29,7 +29,7 @@ jar {
 
 dependencies {
     // Marc
-    implementation 'org.xbib:marc:2.8.0'
+    implementation 'org.xbib:marc:2.14.1'
 
     // Elasticsearch Java Client
     implementation 'co.elastic.clients:elasticsearch-java:8.12.2'

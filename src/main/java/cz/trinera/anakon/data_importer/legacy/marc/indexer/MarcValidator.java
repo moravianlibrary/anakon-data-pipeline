@@ -14,28 +14,28 @@ public class MarcValidator {
     public boolean isValid(MarcRecord record) {
         boolean isValid = true;
 
-        var id = record.getFields("001");
+        var id = record.getFirst("001");
 
         if (id.isEmpty()) {
             log.warn("Record without control field 001, cannot create unique id");
             isValid = false;
         }
 
-        if (id.size() > 1) {
-            log.warn("Record with multip-le control field 001, cannot create unique id");
-            isValid = false;
-        }
+        //if (id.size() > 1) {
+        //    log.warn("Record with multip-le control field 001, cannot create unique id");
+        //    isValid = false;
+        //}
 
         for (MarcField marcField : record.getFields()) {
             if (!marcField.isValid()) {
-                log.warn("ID: {} - Marc field {} is not valid", id.getFirst().getValue(), marcField);
+                log.warn("ID: {} - Marc field {} is not valid", id.getValue(), marcField);
                 isValid = false;
 
             }
 
             for (MarcField.Subfield subfield : marcField.getSubfields()) {
                 if (subfield.getId().trim().isEmpty()) {
-                    log.warn("ID: {} - Subfield {} is not valid", id.getFirst().getValue(), subfield);
+                    log.warn("ID: {} - Subfield {} is not valid", id.getValue(), subfield);
                     isValid = false;
                 }
             }

@@ -34,7 +34,7 @@ public record Record(
     @JsonProperty("_data_hash")
     public String dataHash() {
         return Hashing.sha256()
-                .hashString(this.toString(), StandardCharsets.UTF_8)
+                .hashString(id + leader + fields.toString(), StandardCharsets.UTF_8)
                 .toString();
     }
 

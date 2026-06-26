@@ -22,7 +22,7 @@ public class MarcSplitter {
     }
 
     public void splitFile(Path inputFile, Path outputDir, int recordsPerFile) throws IOException {
-        log.info("Splitting file {}. Each file will have {} records", inputFile, recordsPerFile);
+        log.debug("Splitting file {}. Each file will have {} records", inputFile, recordsPerFile);
 
         Files.createDirectories(outputDir);
         String pattern = outputDir.resolve(inputFile.getFileName() + "_bulk%d.m21").toString();
@@ -37,7 +37,7 @@ public class MarcSplitter {
     }
 
     private void splitXmlFile(Path inputFile, MarcContentHandler writer) throws IOException {
-        log.info("Detected xml file {}", inputFile);
+        log.debug("Detected xml file {}", inputFile);
 
         Marc marc = Marc.builder()
                 .setInputStream(Files.newInputStream(inputFile))
@@ -52,7 +52,7 @@ public class MarcSplitter {
     }
 
     private static void splitBinaryFile(Path inputFile, MarcContentHandler writer) throws IOException {
-        log.info("Detected binary file {}", inputFile);
+        log.debug("Detected binary file {}", inputFile);
 
         Marc marc = Marc.builder()
                 .setInputStream(Files.newInputStream(inputFile))

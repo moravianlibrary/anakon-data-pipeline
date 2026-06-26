@@ -56,7 +56,7 @@ public class ElasticIndexer implements Closeable, Flushable {
         String recordId = MDC.get("record");
         try (var _ = MDC.putCloseable("record", null)) {
 
-            log.info("Flushing batch of {} documents", buffer.size());
+            log.debug("Flushing batch of {} documents", buffer.size());
 
             if (!buffer.isEmpty()) {
                 sendToElastic(buildUpdateRequest(buffer), buffer.size());
@@ -122,7 +122,7 @@ public class ElasticIndexer implements Closeable, Flushable {
             log.warn("Batch complete with {} errors out of {}. Created: {}, Updated: {}, Deleted: {}",
                     errorCount, items, created, updated, deleted);
         } else {
-            log.info("Elasticsearch flush complete for {} items. Created: {}, Updated: {}, Deleted: {}",
+            log.debug("Elasticsearch flush complete for {} items. Created: {}, Updated: {}, Deleted: {}",
                     items, created, updated, deleted);
         }
     }

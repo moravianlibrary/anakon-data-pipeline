@@ -74,7 +74,7 @@ public class SplittingMarcWriter extends MarcContentHandler implements AutoClose
                 ? new BufferedOutputStream(new ByteArrayOutputStream())
                 : Files.newOutputStream(Paths.get(name), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
 
-            log.info("Creating new file {}", name);
+            log.debug("Creating new file {}", name);
             currentWriter = new MarcWriter(outputStream, StandardCharsets.UTF_8);
         } catch (IOException ex) {
             log.error("Failed to construct next marc writer", ex);

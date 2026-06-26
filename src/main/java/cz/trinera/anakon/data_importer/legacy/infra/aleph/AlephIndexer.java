@@ -29,7 +29,7 @@ public class AlephIndexer {
     }
 
     public void processSet(String set) throws IOException, URISyntaxException, InterruptedException {
-        log.info("Processing set: {}", set);
+        log.debug("Processing set: {}", set);
 
         try (InputStream alephXml = alephClient.listRecords(set)) {
             processAlephXml(alephXml);
@@ -39,7 +39,7 @@ public class AlephIndexer {
     }
 
     public void processSet(String set, LocalDateTime from) throws IOException, URISyntaxException, InterruptedException {
-        log.info("Processing set: {}", set);
+        log.debug("Processing set: {}", set);
 
         try (InputStream alephXml = alephClient.listRecords(set, from)) {
             processAlephXml(alephXml);
@@ -51,7 +51,7 @@ public class AlephIndexer {
     private void processNext(InputStream alephXml) throws IOException, InterruptedException, URISyntaxException {
         Optional<String> resumationToken = readResumationToken(alephXml);
         while (resumationToken.isPresent()) {
-            log.info("Resuming from token: {}", resumationToken.get());
+            log.debug("Resuming from token: {}", resumationToken.get());
             try (InputStream nextAlephXml = alephClient.listNextRecords(resumationToken.get())) {
                 processAlephXml(nextAlephXml);
 

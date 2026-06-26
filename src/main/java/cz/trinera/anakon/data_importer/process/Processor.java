@@ -38,7 +38,7 @@ public class Processor {
     }
 
     public void processFile(Path inputFile, ProcessContext context) throws IOException {
-        log.info("Processing file {}.", inputFile);
+        log.debug("Processing file {}.", inputFile);
 
         context = context.withSourceFile(inputFile);
 

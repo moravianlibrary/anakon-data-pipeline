@@ -29,7 +29,7 @@ public class MarcWriterFactory {
                 )
         );
 
-        log.info("Creating new file {}", filename);
+        log.debug("Creating new file {}", filename);
         return new MarcWriter(outputStream, StandardCharsets.UTF_8);
     }
 

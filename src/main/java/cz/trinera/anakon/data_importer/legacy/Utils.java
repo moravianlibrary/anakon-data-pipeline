@@ -80,10 +80,10 @@ public class Utils {
     }
 
     public static String extractRecordId(MarcRecord record) {
-        List<MarcField> idFields = record.getFields("001");
-        return idFields.isEmpty()
-                ? String.valueOf(record.hashCode())
-                : idFields.getLast().getValue();
+        MarcField idField = record.getFirst("001");
+        return idField == null || idField.isEmpty()
+                ? String.valueOf(record.hashCode()) // TODO: better id computation
+                : idField.getValue();
     }
 
     public static String makeId(String library, String base, String externalId) {
@@ -113,7 +113,7 @@ public class Utils {
         }
 
         public void logFinalSummary(Logger log) {
-            log.info("Elasticsearch sync complete for {} total items. Created: {}, Updated: {}, Deleted: {}",
+            log.debug("Elasticsearch sync complete for {} total items. Created: {}, Updated: {}, Deleted: {}",
                     totalItems.get(), totalCreated.get(), totalUpdated.get(), totalDeleted.get());
         }
 

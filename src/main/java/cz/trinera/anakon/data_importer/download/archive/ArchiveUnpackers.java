@@ -21,7 +21,7 @@ public class ArchiveUnpackers {
     private final GzipUnpacker gzipUnpacker;
 
     public ArchiveUnpacker resolveUnpacker(Path archivePath) throws IOException {
-        log.info("Resolving unpacker for {}", archivePath);
+        log.debug("Resolving unpacker for {}", archivePath);
 
         ArchiveFormat archiveFormat = archiveDetector.detectFormat(archivePath);
 

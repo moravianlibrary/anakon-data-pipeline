@@ -27,7 +27,7 @@ public class MarcDeleter {
     }
 
     public void processDir(Path inputDir) throws IOException {
-        log.info("Processing files in {}", inputDir);
+        log.debug("Processing files in {}", inputDir);
 
         File[] files = Objects.requireNonNull(inputDir.toFile().listFiles((_, _) -> true));
         Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
@@ -38,7 +38,7 @@ public class MarcDeleter {
     }
 
     public void processFile(Path inputFile) throws IOException {
-        log.info("Processing file {}", inputFile);
+        log.debug("Processing file {}", inputFile);
 
         BufferedReader br = new BufferedReader(new FileReader(inputFile.toFile()));
         for (String line = br.readLine(); line != null; line = br.readLine()) {
