@@ -37,7 +37,7 @@ public class Indexer {
         ElasticDiff totalDiff = ElasticDiff.empty();
         for (File file : files) {
             ElasticDiff changes = indexFile(file.toPath(), config);
-            totalDiff.merge(changes);
+            totalDiff = totalDiff.merge(changes);
         }
         return totalDiff;
     }

@@ -14,11 +14,11 @@ public record Record(
         String id,
         String leader,
 
-        @JsonUnwrapped Metadata
-        metadata,
+        @JsonUnwrapped
+        Metadata metadata,
 
-        @JsonIgnore List<Field>
-        fields,
+        @JsonIgnore
+        List<Field> fields,
 
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         @JsonProperty("errors")

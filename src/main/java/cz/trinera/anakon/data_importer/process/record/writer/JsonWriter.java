@@ -18,7 +18,8 @@ import java.nio.file.Path;
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class JsonWriter implements AutoCloseable {
 
-    private SequenceWriter writer;
+    private Path currentPath = null;
+    private SequenceWriter writer = null;
 
     private final ObjectMapper mapper = JsonMapper.builder()
             .addModule(new JavaTimeModule())
@@ -28,9 +29,15 @@ public class JsonWriter implements AutoCloseable {
         Path targetPath = context.outputDirectory().resolve(context.sourceFile().getFileName() + ".jsonl");
         Files.createDirectories(targetPath.getParent());
 
-        if (writer == null) {
+        if (writer == null || !targetPath.equals(currentPath)) {
+            if (writer != null) {
+                writer.close();
+            }
+
             Writer fileWriter = Files.newBufferedWriter(targetPath, StandardCharsets.UTF_8);
             writer = mapper.writer().withRootValueSeparator("\n").writeValues(fileWriter);
+
+            currentPath = targetPath;
         }
 
         writer.write(record);

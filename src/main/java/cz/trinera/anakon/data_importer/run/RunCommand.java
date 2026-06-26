@@ -92,6 +92,7 @@ public class RunCommand implements Runnable {
         System.out.println("[*] Indexing " + processedPath + " files to elastic");
         ElasticDiff totalChanges = indexer.indexDirectory(processedPath, config);
         log.info("Total changes: {}", totalChanges);
+        System.out.println("[+] Finished with changes: " + totalChanges);
     }
 
     @Override

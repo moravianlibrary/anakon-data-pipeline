@@ -8,7 +8,9 @@ public class TestCommandFactory {
 
     public static CommandLine create(Class<?> command) {
         GuiceCliFactory guiceCliFactory = new GuiceCliFactory(TestInjectorFactory.createInjector());
-        return new CommandLine(command, guiceCliFactory);
+        CommandLine commandLine = new CommandLine(command, guiceCliFactory);
+        commandLine.setOverwrittenOptionsAllowed(true);
+        return commandLine;
     }
 
 }

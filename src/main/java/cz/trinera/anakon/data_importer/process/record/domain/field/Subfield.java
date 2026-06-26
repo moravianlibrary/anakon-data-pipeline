@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonKey;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public record Subfield(
-        @JsonKey String code,
-        @JsonValue String value
+        @JsonKey
+        String code,
+
+        @JsonValue
+        String value
 ) {}

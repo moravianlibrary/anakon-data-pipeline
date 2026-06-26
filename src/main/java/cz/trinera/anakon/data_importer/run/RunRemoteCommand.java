@@ -45,6 +45,9 @@ public class RunRemoteCommand implements Callable<Integer> {
             description = "The date format to use if a relative date is provided. Default: ${DEFAULT-VALUE}")
     private String format;
 
+    @Option(names = {"--skip-download"}, defaultValue = "false", description = "Skip the download")
+    public boolean skipDownload;
+
     @Spec
     CommandSpec spec; // Injecting the CommandSpec allows us to throw proper Picocli validation errors
 
@@ -76,12 +79,14 @@ public class RunRemoteCommand implements Callable<Integer> {
         Path processedPath = parent.outputPath.resolve("processed/" + parent.base);
         cleanDirectoriesBeforeRun(downloadDirectory, unpackDirectory, splitPath, processedPath);
 
-        System.out.println("[*] Downloading to: " + downloadDirectory);
-        Path downloadedFile = downloader.downloadFile(URI.create(url), downloadDirectory);
+        if (!skipDownload) {
+            System.out.println("[*] Downloading to: " + downloadDirectory);
+            Path downloadedFile = downloader.downloadFile(URI.create(url), downloadDirectory);
 
-        System.out.println("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
-        ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
-        unpacker.unpack(downloadedFile, unpackDirectory);
+            System.out.println("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
+            ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
+            unpacker.unpack(downloadedFile, unpackDirectory);
+        }
 
         parent.runInDirectory(unpackDirectory, splitPath, processedPath);
 
