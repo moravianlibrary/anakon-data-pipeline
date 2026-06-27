@@ -8,11 +8,19 @@ import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHost;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.CredentialsProvider;
+import org.apache.http.conn.ssl.NoopHostnameVerifier;
+import org.apache.http.conn.ssl.TrustAllStrategy;
+import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.http.ssl.SSLContextBuilder;
 import org.elasticsearch.client.RestClient;
 
+import javax.net.ssl.SSLContext;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 
 import static cz.trinera.anakon.data_importer.common.elastic.ElasticChangesCounter.ElasticDiff;
@@ -29,19 +37,53 @@ public class ElasticsearchService implements AutoCloseable {
 
     public ElasticsearchService(Properties properties) {
         this.properties = properties;
-
-        String host = properties.getProperty("es.host", "localhost");
-        int port = Integer.parseInt(properties.getProperty("es.port", "9200"));
-        String scheme = properties.getProperty("es.scheme", "http");
-
-        this.restClient = RestClient.builder(new HttpHost(host, port, scheme)).build();
+        this.restClient = buildRestClient(properties);
         this.transport = new RestClientTransport(this.restClient, new JacksonJsonpMapper());
         this.esClient = new ElasticsearchClient(this.transport);
     }
 
+    private RestClient buildRestClient(Properties props) {
+        String host = Objects.requireNonNull(props.getProperty("es.host", "localhost"));
+        int port = Integer.parseInt(props.getProperty("es.port", "9200"));
+        String scheme = props.getProperty("es.scheme", "http");
+
+        CredentialsProvider credentialsProvider = buildCredentialsProvider(props);
+
+        return RestClient.builder(new HttpHost(host, port, scheme))
+                .setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder
+                        .setDefaultCredentialsProvider(credentialsProvider)
+                        .setSSLContext(trustAllSslContext()) // Trusts all SSL certificates
+                        .setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE) // Ignores hostname mismatches
+                )
+                .build();
+    }
+
+    private CredentialsProvider buildCredentialsProvider(Properties props) {
+        String username = Objects.requireNonNull(props.getProperty("es.username"));
+        String password = Objects.requireNonNull(props.getProperty("es.password"));
+
+        CredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+        credentialsProvider.setCredentials(
+                AuthScope.ANY,
+                new UsernamePasswordCredentials(username, password)
+        );
+
+        return credentialsProvider;
+    }
+
+    private SSLContext trustAllSslContext() {
+        try {
+            return SSLContextBuilder.create()
+                    .loadTrustMaterial(new TrustAllStrategy())
+                    .build();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to setup permissive SSL context", e);
+        }
+    }
+
     public <T> ElasticDiff batch(List<T> lines, BulkRequestBuilder<T> requestBuilder) throws IOException {
         int batchSize = Integer.parseInt(properties.getProperty("es.batchSize", "1000"));
-        String indexName = properties.getProperty("es.index");
+        String indexName = Objects.requireNonNull(properties.getProperty("es.index"));
 
         ElasticDiff totalDiff = ElasticDiff.empty();
 
