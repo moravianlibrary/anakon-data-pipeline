@@ -63,6 +63,6 @@ dependencies {
 test {
     useJUnitPlatform()
     onlyIf {
-        gradle.startParameter.taskNames.contains('test')
+        gradle.startParameter.taskNames.any { it.toLowerCase().endsWith('test') }
     }
 }

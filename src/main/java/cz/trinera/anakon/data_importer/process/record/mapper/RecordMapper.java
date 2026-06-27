@@ -16,6 +16,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class RecordMapper {
@@ -55,6 +56,7 @@ public class RecordMapper {
     private List<Field> mapFields(Collection<MarcField> marcFields, ProcessContext context) {
         return marcFields.stream()
                 .map(field -> fieldMapper.map(field, context))
+                .filter(Objects::nonNull)
                 .toList();
     }
 
