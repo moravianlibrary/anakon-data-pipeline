@@ -3,3 +3,4 @@
 
 --url http://aleph.mzk.cz/export/anakon/export-akt-iso-{}.tar.gz
 --file akutalizovane-czt01.iso
+--delete-file deleted-czt01.sys

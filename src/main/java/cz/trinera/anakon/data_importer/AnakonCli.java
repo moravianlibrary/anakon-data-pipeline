@@ -2,6 +2,7 @@ package cz.trinera.anakon.data_importer;
 
 import cz.trinera.anakon.data_importer.common.inject.GuiceCliFactory;
 import cz.trinera.anakon.data_importer.common.inject.InjectorFactory;
+import cz.trinera.anakon.data_importer.delete.DeleteCommand;
 import cz.trinera.anakon.data_importer.download.DownloadCommand;
 import cz.trinera.anakon.data_importer.index.IndexCommand;
 import cz.trinera.anakon.data_importer.legacy.Utils;
@@ -15,6 +16,7 @@ import picocli.CommandLine.Command;
 import java.time.Duration;
 import java.util.Map;
 
+import static picocli.CommandLine.*;
 import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIST;
 
     @Slf4j
@@ -27,13 +29,14 @@ import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIS
                 SplitCommand.class,
                 ProcessCommand.class,
                 IndexCommand.class,
+                DeleteCommand.class,
                 RunCommand.class,
         })
 public class AnakonCli implements Runnable {
 
     @Override
     public void run() {
-        CommandLine.usage(this, System.out);
+        usage(this, System.out);
     }
 
     public static void main(String[] args) {
@@ -52,9 +55,9 @@ public class AnakonCli implements Runnable {
         cmd.getHelpSectionMap().put(SECTION_KEY_COMMAND_LIST, AnakonCli::buildCommandTree);
 
         cmd.setExecutionExceptionHandler((ex, commandLine, parseResult) -> {
-            //log.error("Failed running command {}", (Object) args, ex);
+            log.error("Failed running command {}", (Object) args, ex);
             System.err.println("Anakon cli exit: " + ex.getMessage());
-            return CommandLine.ExitCode.USAGE;
+            return ExitCode.USAGE;
         });
 
         return cmd.execute(args);
@@ -65,7 +68,7 @@ public class AnakonCli implements Runnable {
         System.out.printf("Execution took %s%n", Utils.toHumanReadable(duration));
     }
 
-    private static String buildCommandTree(CommandLine.Help help) {
+    private static String buildCommandTree(Help help) {
         StringBuilder sb = new StringBuilder();
 
         for (Map.Entry<String, CommandLine> entry : help.commandSpec().subcommands().entrySet()) {

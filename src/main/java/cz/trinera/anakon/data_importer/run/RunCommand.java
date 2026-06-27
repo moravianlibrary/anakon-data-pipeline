@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.run;
 
+import cz.trinera.anakon.data_importer.delete.Deleter;
 import cz.trinera.anakon.data_importer.download.Downloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
 import cz.trinera.anakon.data_importer.index.Indexer;
@@ -38,6 +39,9 @@ public class RunCommand implements Runnable {
     @Option(names = {"-f", "--file"}, required = true, description = "Path to input file", scope = ScopeType.INHERIT)
     public Path pathToFile;
 
+    @Option(names = {"--delete-file"}, description = "Path to delete file", scope = ScopeType.INHERIT)
+    public Path pathToDeleteFile;
+
     @Option(names = {"-o", "--output"}, required = true, description = "Directory for output", scope = ScopeType.INHERIT)
     public Path outputPath;
 
@@ -72,9 +76,17 @@ public class RunCommand implements Runnable {
     @Inject
     private Indexer indexer;
 
+    @Inject
+    private Deleter deleter;
+
     public void runInDirectory(Path inputDirectory, Path splitPath, Path processedPath) throws IOException {
 
-        System.out.println("[*] Splitting " + inputDirectory + " files to: " + splitPath);
+        if (Files.size(inputDirectory.resolve(pathToFile)) == 0) {
+            log.info("[*] Input file is empty, nothing to process");
+            return;
+        }
+
+        log.info("[*] Splitting " + inputDirectory + " files to: " + splitPath);
         splitter.splitFile(inputDirectory.resolve(pathToFile), splitPath, recordsPerFile);
 
         ProcessContext context = new ProcessContext(
@@ -86,13 +98,20 @@ public class RunCommand implements Runnable {
                 additionalControlFields
         );
 
-        System.out.println("[*] Processing " + splitPath + " files to: " + processedPath);
+        log.info("[*] Processing " + splitPath + " files to: " + processedPath);
         processor.processDirectory(splitPath, context);
 
-        System.out.println("[*] Indexing " + processedPath + " files to elastic");
+        log.info("[*] Indexing " + processedPath + " files to elastic");
         ElasticDiff totalChanges = indexer.indexDirectory(processedPath, config);
-        log.info("Total changes: {}", totalChanges);
-        System.out.println("[+] Finished with changes: " + totalChanges);
+        log.info("[+] Finished with changes: " + totalChanges);
+
+        if (pathToDeleteFile != null) {
+            log.info("[*] Deleting " + inputDirectory.resolve(pathToDeleteFile) + " file from elastic");
+            totalChanges = deleter.deleteFile(inputDirectory.resolve(pathToDeleteFile), config);
+            log.info("[+] Finished with changes: " + totalChanges);
+        } else {
+            log.info("[*] Deleting from elastic skipped");
+        }
     }
 
     @Override

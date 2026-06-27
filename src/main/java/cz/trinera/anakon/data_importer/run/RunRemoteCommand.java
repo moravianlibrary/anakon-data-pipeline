@@ -13,6 +13,7 @@ import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -70,7 +71,7 @@ public class RunRemoteCommand implements Callable<Integer> {
     public Integer call() throws Exception {
         if (url.contains("{}")) {
             url = fillInDate(url, format);
-            System.out.println("[*] Modified url to: " + url);
+            log.info("[*] Modified url to: " + url);
         }
 
         Path downloadDirectory = parent.outputPath.resolve("download", parent.base);
@@ -80,10 +81,15 @@ public class RunRemoteCommand implements Callable<Integer> {
         cleanDirectoriesBeforeRun(downloadDirectory, unpackDirectory, splitPath, processedPath);
 
         if (!skipDownload) {
-            System.out.println("[*] Downloading to: " + downloadDirectory);
+            log.info("[*] Downloading to: " + downloadDirectory);
             Path downloadedFile = downloader.downloadFile(URI.create(url), downloadDirectory);
 
-            System.out.println("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
+            if (Files.size(downloadedFile) == 0) {
+                log.info("[*] Downloaded file is empty, nothing to process");
+                return ExitCode.OK;
+            }
+
+            log.info("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
             ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
             unpacker.unpack(downloadedFile, unpackDirectory);
         }

@@ -58,10 +58,10 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         Path processedPath = rootParent.outputPath.resolve("processed/" + rootParent.base);
         cleanDirectoriesBeforeRun(downloadDirectory, splitDirectory, processedPath);
 
-        System.out.println("[*] Downloading setId " + rootParent.base + " to: " + downloadDirectory);
+        log.info("[*] Downloading setId " + rootParent.base + " to: " + downloadDirectory);
         List<Path> paths = alephDownloader.downloadFromDate(URI.create(parent.url), rootParent.base, fromDate.atStartOfDay(), downloadDirectory);
 
-        System.out.println("[*] Splitting " + paths.size() + " files to: " + splitDirectory);
+        log.info("[*] Splitting " + paths.size() + " files to: " + splitDirectory);
         for (Path path : paths) {
             splitter.splitFile(path, splitDirectory, 5000);
         }
@@ -75,10 +75,10 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
                 rootParent.additionalControlFields
         );
 
-        System.out.println("[*] Processing " + downloadDirectory + " files to: " + processedPath);
+        log.info("[*] Processing " + downloadDirectory + " files to: " + processedPath);
         processor.processDirectory(downloadDirectory, context);
 
-        System.out.println("[*] Indexing " + processedPath + " files to elastic");
+        log.info("[*] Indexing " + processedPath + " files to elastic");
         indexer.indexDirectory(processedPath, rootParent.config);
 
         return ExitCode.OK;
