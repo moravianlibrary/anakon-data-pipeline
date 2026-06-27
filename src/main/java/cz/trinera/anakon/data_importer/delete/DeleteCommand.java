@@ -1,6 +1,6 @@
 package cz.trinera.anakon.data_importer.delete;
 
-import cz.trinera.anakon.data_importer.index.elastic.ElasticChangesCounter;
+import cz.trinera.anakon.data_importer.common.elastic.ElasticChangesCounter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 

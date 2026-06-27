@@ -17,7 +17,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 import java.util.Set;
 
-import static cz.trinera.anakon.data_importer.index.elastic.ElasticChangesCounter.ElasticDiff;
+import static cz.trinera.anakon.data_importer.common.elastic.ElasticChangesCounter.ElasticDiff;
 import static picocli.CommandLine.*;
 
 @Slf4j

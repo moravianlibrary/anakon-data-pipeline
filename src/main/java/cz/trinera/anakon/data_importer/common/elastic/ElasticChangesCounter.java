@@ -1,4 +1,4 @@
-package cz.trinera.anakon.data_importer.index.elastic;
+package cz.trinera.anakon.data_importer.common.elastic;
 
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 import lombok.extern.slf4j.Slf4j;

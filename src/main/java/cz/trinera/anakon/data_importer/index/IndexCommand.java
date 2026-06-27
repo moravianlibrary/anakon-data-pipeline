@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 import java.util.concurrent.Callable;
 
-import static cz.trinera.anakon.data_importer.index.elastic.ElasticChangesCounter.ElasticDiff;
+import static cz.trinera.anakon.data_importer.common.elastic.ElasticChangesCounter.ElasticDiff;
 import static picocli.CommandLine.Command;
 import static picocli.CommandLine.Option;
 

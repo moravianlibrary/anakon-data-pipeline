@@ -36,7 +36,7 @@ public class RecordMapper {
     private String buildId(MarcRecord marcRecord, ProcessContext context) {
         MarcField idField = marcRecord.getFirst("001");
 
-        String id = idField.isEmpty()
+        String id = idField == null
                 ? Hashing.goodFastHash(32).hashString(marcRecord.toString(), StandardCharsets.UTF_8).toString()
                 : idField.getValue();
 
