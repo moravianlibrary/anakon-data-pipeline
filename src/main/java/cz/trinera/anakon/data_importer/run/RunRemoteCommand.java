@@ -13,6 +13,7 @@ import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -108,10 +109,25 @@ public class RunRemoteCommand implements Callable<Integer> {
         return url.replace("{}", resolvedDate);
     }
 
-    private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path unpackDirectory, Path splitPath, Path processedPath) throws IOException {
-        FileUtils.deleteDirectory(downloadDirectory.toFile());
-        FileUtils.deleteDirectory(unpackDirectory.toFile());
-        FileUtils.deleteDirectory(splitPath.toFile());
-        FileUtils.deleteDirectory(processedPath.toFile());
+    private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path unpackDirectory, Path splitPath, Path processedPath) throws IOException, InterruptedException {
+        deleteDirectory(downloadDirectory);
+        deleteDirectory(unpackDirectory);
+        deleteDirectory(splitPath);
+        deleteDirectory(processedPath);
+    }
+
+    private static void deleteDirectory(Path directory) throws IOException, InterruptedException {
+        int retries = 3;
+        while (retries > 0) {
+            try {
+                FileUtils.deleteDirectory(directory.toFile());
+                break;
+            } catch (DirectoryNotEmptyException e) {
+                retries--;
+                Thread.sleep(100); // Wait for the lock/external process to release
+                if (retries == 0) throw e;
+            }
+        }
+
     }
 }

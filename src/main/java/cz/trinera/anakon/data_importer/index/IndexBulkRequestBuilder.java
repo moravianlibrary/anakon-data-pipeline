@@ -40,7 +40,8 @@ public class IndexBulkRequestBuilder implements BulkRequestBuilder<Map<String, O
                     if (ctx._source._data_hash == params._data_hash) {
                         ctx.op = 'none';
                     } else {
-                        ctx._source = params;
+                        ctx._source.clear();
+                        ctx._source.putAll(params);
                     }
                 """)
                 .params(document.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, JsonData::of)))
