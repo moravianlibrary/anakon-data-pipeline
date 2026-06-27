@@ -2,24 +2,23 @@ package cz.trinera.anakon.data_importer;
 
 import cz.trinera.anakon.data_importer.common.inject.GuiceCliFactory;
 import cz.trinera.anakon.data_importer.common.inject.InjectorFactory;
+import cz.trinera.anakon.data_importer.common.time.TimeFormatter;
 import cz.trinera.anakon.data_importer.delete.DeleteCommand;
 import cz.trinera.anakon.data_importer.download.DownloadCommand;
 import cz.trinera.anakon.data_importer.index.IndexCommand;
-import cz.trinera.anakon.data_importer.legacy.Utils;
 import cz.trinera.anakon.data_importer.process.ProcessCommand;
 import cz.trinera.anakon.data_importer.run.RunCommand;
 import cz.trinera.anakon.data_importer.split.SplitCommand;
 import lombok.extern.slf4j.Slf4j;
 import picocli.CommandLine;
-import picocli.CommandLine.Command;
+import picocli.CommandLine.*;
 
 import java.time.Duration;
 import java.util.Map;
 
-import static picocli.CommandLine.*;
 import static picocli.CommandLine.Model.UsageMessageSpec.SECTION_KEY_COMMAND_LIST;
 
-    @Slf4j
+@Slf4j
 @Command(name = "anakon-data-importer",
         mixinStandardHelpOptions = true,
         version = "2.0",
@@ -36,7 +35,7 @@ public class AnakonCli implements Runnable {
 
     @Override
     public void run() {
-        usage(this, System.out);
+        CommandLine.usage(this, System.out);
     }
 
     public static void main(String[] args) {
@@ -65,7 +64,7 @@ public class AnakonCli implements Runnable {
 
     private static void printExecutionTime(long startTime) {
         Duration duration = Duration.ofNanos(System.nanoTime() - startTime);
-        System.out.printf("Execution took %s%n", Utils.toHumanReadable(duration));
+        System.out.printf("Execution took %s%n", TimeFormatter.toHumanReadable(duration));
     }
 
     private static String buildCommandTree(Help help) {
