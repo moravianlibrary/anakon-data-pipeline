@@ -1,11 +1,13 @@
-package cz.trinera.anakon.data_importer.legacy.marc.split;
+package cz.trinera.anakon.data_importer.common.marc;
 
+import lombok.extern.slf4j.Slf4j;
 import org.xbib.marc.MarcField;
 import org.xbib.marc.xml.MarcContentHandler;
 import org.xml.sax.SAXException;
 
 import java.lang.reflect.Field;
 
+@Slf4j
 public class MarcExtendedContentHandler extends MarcContentHandler {
 
     @Override
@@ -16,7 +18,7 @@ public class MarcExtendedContentHandler extends MarcContentHandler {
                 assert marcField != null;
 
                 if (!marcField.isControl()) {
-                    System.out.println("Unknown control field: " + marcField.tag());
+                    log.warn("Unknown control field: {}", marcField.tag());
                 }
 
                 setIsControl(marcField, true);

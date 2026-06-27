@@ -1,6 +1,6 @@
 package cz.trinera.anakon.data_importer.common.marc.parser;
 
-import cz.trinera.anakon.data_importer.legacy.marc.split.MarcExtendedContentHandler;
+import cz.trinera.anakon.data_importer.common.marc.MarcExtendedContentHandler;
 import lombok.SneakyThrows;
 import org.xbib.marc.Marc;
 import org.xbib.marc.MarcListener;
