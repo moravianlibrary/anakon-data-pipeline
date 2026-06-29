@@ -20,7 +20,7 @@ public class FieldMapper {
         Set<String> additionalControlFields = context.additionalControlField();
 
         try {
-            if (marcField.isControl() || additionalControlFields.contains(marcField.toKey())) {
+            if (marcField.isControl() || additionalControlFields.contains(marcField.getTag())) {
                 return controlFieldMapper.map(marcField);
             } else {
                 return dataFieldMapper.map(marcField);
