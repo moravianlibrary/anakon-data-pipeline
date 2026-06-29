@@ -1,7 +1,8 @@
 package cz.trinera.anakon.data_importer.process.record;
 
 import cz.trinera.anakon.data_importer.process.ProcessContext;
-import cz.trinera.anakon.data_importer.process.record.domain.Record;
+import cz.trinera.anakon.data_importer.process.ProcessResult;
+import cz.trinera.anakon.data_importer.process.record.mapper.MappingResult;
 import cz.trinera.anakon.data_importer.process.record.mapper.RecordMapper;
 import cz.trinera.anakon.data_importer.process.record.validate.Issues;
 import cz.trinera.anakon.data_importer.process.record.validate.RecordValidator;
@@ -23,14 +24,11 @@ public class RecordProcessor {
     private final JsonWriter jsonWriter;
 
     @SneakyThrows(IOException.class)
-    public void record(MarcRecord marcRecord, ProcessContext context) {
-        // log.debug("Processing record {}", marcRecord);
-
+    public ProcessResult record(MarcRecord marcRecord, ProcessContext context) {
         Issues issues = validator.validate(marcRecord, context);
-
-        Record record = mapper.map(marcRecord, issues, context);
-
-        jsonWriter.writeLine(record, context);
+        MappingResult result = mapper.map(marcRecord, issues, context);
+        jsonWriter.writeLine(result.record(), context);
+        return new ProcessResult(result.failedFields());
     }
 
 }

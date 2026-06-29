@@ -24,14 +24,16 @@ public class RecordMapper {
     private final FieldMapper fieldMapper;
     private final Clock clock;
 
-    public Record map(MarcRecord marcRecord, Issues issues, ProcessContext context) {
+    public MappingResult map(MarcRecord marcRecord, Issues issues, ProcessContext context) {
         String id = buildId(marcRecord, context);
         String leader = marcRecord.getRecordLabel().toString();
         Metadata metadata = mapMetadata(context);
 
+        int totalFields = marcRecord.getFields().size();
         List<Field> fields = mapFields(marcRecord.getFields(), context);
+        int failedFields = totalFields - fields.size();
 
-        return new Record(id, leader, metadata, fields, issues.getIssues());
+        return new MappingResult(new Record(id, leader, metadata, fields, issues.getIssues()), failedFields);
     }
 
     private String buildId(MarcRecord marcRecord, ProcessContext context) {

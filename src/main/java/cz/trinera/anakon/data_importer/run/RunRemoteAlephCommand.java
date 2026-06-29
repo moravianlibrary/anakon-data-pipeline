@@ -5,6 +5,7 @@ import cz.trinera.anakon.data_importer.download.aleph.AlephDownloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
 import cz.trinera.anakon.data_importer.index.Indexer;
 import cz.trinera.anakon.data_importer.process.ProcessContext;
+import cz.trinera.anakon.data_importer.process.ProcessResult;
 import cz.trinera.anakon.data_importer.process.Processor;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
@@ -76,7 +77,8 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         );
 
         log.info("[*] Processing " + downloadDirectory + " files to: " + processedPath);
-        processor.processDirectory(downloadDirectory, context);
+        ProcessResult processResult = processor.processDirectory(downloadDirectory, context);
+        log.info("[+] Processing finished: " + processResult);
 
         log.info("[*] Indexing " + processedPath + " files to elastic");
         indexer.indexDirectory(processedPath, rootParent.config);

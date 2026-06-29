@@ -40,12 +40,11 @@ public class ProcessCommand implements Callable<Integer> {
 
         ProcessContext context = new ProcessContext(library, base, inputPath, inputPath, outputPath, additionalControlFields);
 
-        if (Files.isDirectory(inputPath)) {
-            processor.processDirectory(inputPath, context);
-        } else {
-            processor.processFile(inputPath, context);
-        }
+        ProcessResult result = Files.isDirectory(inputPath)
+                ? processor.processDirectory(inputPath, context)
+                : processor.processFile(inputPath, context);
 
+        log.info("[+] Processing finished: " + result);
         return ExitCode.OK;
     }
 }

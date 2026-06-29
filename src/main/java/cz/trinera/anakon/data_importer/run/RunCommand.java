@@ -5,6 +5,7 @@ import cz.trinera.anakon.data_importer.download.Downloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
 import cz.trinera.anakon.data_importer.index.Indexer;
 import cz.trinera.anakon.data_importer.process.ProcessContext;
+import cz.trinera.anakon.data_importer.process.ProcessResult;
 import cz.trinera.anakon.data_importer.process.Processor;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
@@ -99,13 +100,16 @@ public class RunCommand implements Runnable {
         );
 
         log.info("[*] Processing " + splitPath + " files to: " + processedPath);
-        processor.processDirectory(splitPath, context);
+        ProcessResult processResult = processor.processDirectory(splitPath, context);
+        log.info("[+] Processing finished: " + processResult);
 
         log.info("[*] Indexing " + processedPath + " files to elastic");
         ElasticDiff totalChanges = indexer.indexDirectory(processedPath, config);
         log.info("[+] Finished with changes: " + totalChanges);
 
-        if (pathToDeleteFile != null) {
+        if (processResult.hasErrors()) {
+            log.warn("[!] Skipping delete: {} field mapping failures occurred during processing", processResult.failedFields());
+        } else if (pathToDeleteFile != null) {
             log.info("[*] Deleting " + inputDirectory.resolve(pathToDeleteFile) + " file from elastic");
             totalChanges = deleter.deleteFile(inputDirectory.resolve(pathToDeleteFile), config);
             log.info("[+] Finished with changes: " + totalChanges);
