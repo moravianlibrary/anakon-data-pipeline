@@ -13,8 +13,8 @@ class BinaryMarcParserTest {
 
     @ParameterizedTest
     @CsvSource({
-            "src/test/resources/aut_ch.xml,false",
-            "src/test/resources/mzk11.iso,true"
+            "src/test/resources/marc/xml/aut_ch.xml,false",
+            "src/test/resources/marc/iso/mzk11.iso,true"
     })
     void supports(Path inputFile, boolean expected) {
         assertThat(parser.supports(inputFile)).isEqualTo(expected);

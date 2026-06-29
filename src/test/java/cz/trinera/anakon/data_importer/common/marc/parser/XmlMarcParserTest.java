@@ -15,8 +15,8 @@ class XmlMarcParserTest {
 
     @ParameterizedTest
     @CsvSource({
-            "src/test/resources/aut_ch.xml,true",
-            "src/test/resources/mzk11.iso,false"
+            "src/test/resources/marc/xml/aut_ch.xml,true",
+            "src/test/resources/marc/iso/mzk11.iso,false"
     })
     void supports(Path inputFile, boolean expected) {
         assertThat(parser.supports(inputFile)).isEqualTo(expected);

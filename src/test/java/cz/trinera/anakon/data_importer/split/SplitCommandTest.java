@@ -25,17 +25,17 @@ class SplitCommandTest {
         CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
 
         int exitCode = cmd.execute(
-                "--input", "src/test/resources/aut_ch.xml",
+                "--input", "src/test/resources/marc/xml/aut_ch.xml",
                 "--output", tempOutputDir.toString(),
-                "--records", "100"
+                "--records", "2"
         );
 
         assertThat(exitCode).isEqualTo(ExitCode.OK);
         assertThat(Files.list(tempOutputDir))
-            .hasSize(7)
+            .hasSize(2)
             .containsAnyOf(
                     tempOutputDir.resolve("aut_ch.xml_p1.m21"),
-                    tempOutputDir.resolve("aut_ch.xml_p7.m21")
+                    tempOutputDir.resolve("aut_ch.xml_p2.m21")
             );
         assertThat(binaryMarcParser.supports(tempOutputDir.resolve("aut_ch.xml_p1.m21")))
                 .as("Binary Marc parser supports").isTrue();
@@ -46,9 +46,9 @@ class SplitCommandTest {
         CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
 
         int exitCode = cmd.execute(
-                "--input", "src/test/resources/mzk11.iso",
+                "--input", "src/test/resources/marc/iso/mzk11.iso",
                 "--output", tempOutputDir.toString(),
-                "--records", "100"
+                "--records", "2"
         );
 
         assertThat(exitCode).isEqualTo(ExitCode.OK);
@@ -67,7 +67,7 @@ class SplitCommandTest {
         CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
 
         int exitCode = cmd.execute(
-                "--input", "src/test/resources/sbp01-sbp000034239.iso",
+                "--input", "src/test/resources/marc/regression/sbp01-sbp000034239.iso",
                 "--output", tempOutputDir.toString(),
                 "--records", "100"
         );

@@ -30,7 +30,7 @@ class ProcessCommandTest {
         int exitCode = cmd.execute(
                 "--library", "opendata",
                 "--base", "AUT",
-                "--input", "src/test/resources/aut_ch.xml_p1.m21",
+                "--input", "src/test/resources/marc/split/aut_ch.xml_p1.m21",
                 "--output", tempOutputDir.toString()
         );
 
