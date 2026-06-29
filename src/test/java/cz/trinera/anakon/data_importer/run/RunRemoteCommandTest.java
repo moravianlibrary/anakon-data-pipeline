@@ -2,11 +2,13 @@ package cz.trinera.anakon.data_importer.run;
 
 import cz.trinera.anakon.data_importer.AnakonCli;
 import cz.trinera.anakon.data_importer.common.TestCommandFactory;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import picocli.CommandLine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("integration")
 class RunRemoteCommandTest {
 
     @Test

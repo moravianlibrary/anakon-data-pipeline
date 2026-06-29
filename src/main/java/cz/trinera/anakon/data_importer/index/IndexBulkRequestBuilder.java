@@ -37,14 +37,16 @@ public class IndexBulkRequestBuilder implements BulkRequestBuilder<Map<String, O
         return s -> s.inline(i -> i
                 .lang("painless")
                 .source("""
-                    if (ctx._source._data_hash == params._data_hash) {
-                        ctx.op = 'none';
-                    } else {
+                    def storedHash = ctx._source.get('_data_hash');
+                    def newHash = params.get('_data_hash');
+                    if (storedHash != newHash) {
                         ctx._source.clear();
                         ctx._source.putAll(params);
+                    } else {
+                        ctx.op = 'none';
                     }
                 """)
-                .params(document.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, JsonData::of)))
+                .params(document.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> JsonData.of(e.getValue()))))
         );
     }
 }
