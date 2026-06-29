@@ -1,4 +1,4 @@
-package cz.trinera.anakon.data_importer.common;
+package cz.trinera.anakon.data_importer.common.file;
 
 import java.io.File;
 import java.math.BigInteger;

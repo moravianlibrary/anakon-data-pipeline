@@ -1,7 +1,7 @@
 package cz.trinera.anakon.data_importer.run;
 
+import cz.trinera.anakon.data_importer.common.file.FileUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -29,8 +29,8 @@ public class RunLocalCommand implements Callable<Integer> {
         return ExitCode.OK;
     }
 
-    private static void cleanDirectoriesBeforeRun(Path splitPath, Path processedPath) throws IOException {
-        FileUtils.deleteDirectory(splitPath.toFile());
-        FileUtils.deleteDirectory(processedPath.toFile());
+    private static void cleanDirectoriesBeforeRun(Path splitPath, Path processedPath) throws IOException, InterruptedException {
+        FileUtils.deleteDirectory(splitPath);
+        FileUtils.deleteDirectory(processedPath);
     }
 }

@@ -1,7 +1,7 @@
 package cz.trinera.anakon.data_importer.delete;
 
 import co.elastic.clients.elasticsearch.core.BulkRequest;
-import cz.trinera.anakon.data_importer.common.FileSort;
+import cz.trinera.anakon.data_importer.common.file.FileSort;
 import cz.trinera.anakon.data_importer.common.elastic.ElasticsearchService;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;

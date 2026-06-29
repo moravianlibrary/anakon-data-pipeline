@@ -1,6 +1,6 @@
 package cz.trinera.anakon.data_importer.run;
 
-import cz.trinera.anakon.data_importer.common.FileSort;
+import cz.trinera.anakon.data_importer.common.file.FileSort;
 import cz.trinera.anakon.data_importer.delete.Deleter;
 import cz.trinera.anakon.data_importer.download.Downloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;

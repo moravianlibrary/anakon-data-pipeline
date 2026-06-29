@@ -1,6 +1,6 @@
 package cz.trinera.anakon.data_importer.process;
 
-import cz.trinera.anakon.data_importer.common.FileSort;
+import cz.trinera.anakon.data_importer.common.file.FileSort;
 import cz.trinera.anakon.data_importer.common.marc.InlineMarcRecordListener;
 import cz.trinera.anakon.data_importer.common.marc.parser.MarcParser;
 import cz.trinera.anakon.data_importer.common.marc.parser.MarcParsers;

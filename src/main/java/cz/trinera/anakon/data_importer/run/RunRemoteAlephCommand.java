@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.run;
 
+import cz.trinera.anakon.data_importer.common.file.FileUtils;
 import cz.trinera.anakon.data_importer.common.time.FlexibleDateConverter;
 import cz.trinera.anakon.data_importer.download.aleph.AlephDownloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
@@ -7,7 +8,6 @@ import cz.trinera.anakon.data_importer.process.ProcessContext;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
 import java.net.URI;
@@ -72,10 +72,10 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         return ExitCode.OK;
     }
 
-    private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path splitDirectory, Path processedPath) throws IOException {
-        FileUtils.deleteDirectory(downloadDirectory.toFile());
-        FileUtils.deleteDirectory(splitDirectory.toFile());
-        FileUtils.deleteDirectory(processedPath.toFile());
+    private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path splitDirectory, Path processedPath) throws IOException, InterruptedException {
+        FileUtils.deleteDirectory(downloadDirectory);
+        FileUtils.deleteDirectory(splitDirectory);
+        FileUtils.deleteDirectory(processedPath);
     }
 
 }

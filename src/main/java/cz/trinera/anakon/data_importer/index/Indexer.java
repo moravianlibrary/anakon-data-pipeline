@@ -1,6 +1,6 @@
 package cz.trinera.anakon.data_importer.index;
 
-import cz.trinera.anakon.data_importer.common.FileSort;
+import cz.trinera.anakon.data_importer.common.file.FileSort;
 import cz.trinera.anakon.data_importer.common.elastic.ElasticsearchService;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;

@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.run;
 
+import cz.trinera.anakon.data_importer.common.file.FileUtils;
 import cz.trinera.anakon.data_importer.common.time.FlexibleDateConverter;
 import cz.trinera.anakon.data_importer.download.Downloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpacker;
@@ -9,11 +10,9 @@ import cz.trinera.anakon.data_importer.process.Processor;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
 import java.net.URI;
-import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -93,7 +92,9 @@ public class RunRemoteCommand implements Callable<Integer> {
             log.info("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
             ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
             unpacker.unpack(downloadedFile, unpackDirectory);
+
             Files.delete(downloadedFile);
+            FileUtils.deleteAllExcept(unpackDirectory, p -> p.equals(unpackDirectory.resolve(parent.pathToFile).normalize()));
         }
 
         parent.runInDirectory(unpackDirectory, splitPath, processedPath);
@@ -111,24 +112,9 @@ public class RunRemoteCommand implements Callable<Integer> {
     }
 
     private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path unpackDirectory, Path splitPath, Path processedPath) throws IOException, InterruptedException {
-        deleteDirectory(downloadDirectory);
-        deleteDirectory(unpackDirectory);
-        deleteDirectory(splitPath);
-        deleteDirectory(processedPath);
-    }
-
-    private static void deleteDirectory(Path directory) throws IOException, InterruptedException {
-        int retries = 3;
-        while (retries > 0) {
-            try {
-                FileUtils.deleteDirectory(directory.toFile());
-                break;
-            } catch (DirectoryNotEmptyException e) {
-                retries--;
-                Thread.sleep(100); // Wait for the lock/external process to release
-                if (retries == 0) throw e;
-            }
-        }
-
+        FileUtils.deleteDirectory(downloadDirectory);
+        FileUtils.deleteDirectory(unpackDirectory);
+        FileUtils.deleteDirectory(splitPath);
+        FileUtils.deleteDirectory(processedPath);
     }
 }
