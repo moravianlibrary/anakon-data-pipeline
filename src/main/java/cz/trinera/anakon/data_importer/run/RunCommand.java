@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.run;
 
+import cz.trinera.anakon.data_importer.common.FileSort;
 import cz.trinera.anakon.data_importer.delete.Deleter;
 import cz.trinera.anakon.data_importer.download.Downloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
@@ -11,6 +12,7 @@ import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -90,32 +92,51 @@ public class RunCommand implements Runnable {
         log.info("[*] Splitting " + inputDirectory + " files to: " + splitPath);
         splitter.splitFile(inputDirectory.resolve(pathToFile), splitPath, recordsPerFile);
 
-        ProcessContext context = new ProcessContext(
-                library,
-                base,
-                splitPath,
-                processedPath,
-                processedPath,
-                additionalControlFields
-        );
+        ProcessContext context = new ProcessContext(library, base, splitPath, processedPath, processedPath, additionalControlFields);
+        ProcessResult result = processAndIndex(splitPath, processedPath, context);
 
-        log.info("[*] Processing " + splitPath + " files to: " + processedPath);
-        ProcessResult processResult = processor.processDirectory(splitPath, context);
-        log.info("[+] Processing finished: " + processResult);
-
-        log.info("[*] Indexing " + processedPath + " files to elastic");
-        ElasticDiff totalChanges = indexer.indexDirectory(processedPath, config);
-        log.info("[+] Finished with changes: " + totalChanges);
-
-        if (processResult.hasErrors()) {
-            log.warn("[!] Skipping delete: {} field mapping failures occurred during processing", processResult.failedFields());
-        } else if (pathToDeleteFile != null) {
+        if (pathToDeleteFile != null) {
+            if (result.hasErrors()) {
+                log.warn("[!] --force-delete is set: running delete despite field mapping failures");
+            }
             log.info("[*] Deleting " + inputDirectory.resolve(pathToDeleteFile) + " file from elastic");
-            totalChanges = deleter.deleteFile(inputDirectory.resolve(pathToDeleteFile), config);
-            log.info("[+] Finished with changes: " + totalChanges);
+            ElasticDiff deleteChanges = deleter.deleteFile(inputDirectory.resolve(pathToDeleteFile), config);
+            log.info("[+] Finished with changes: " + deleteChanges);
         } else {
             log.info("[*] Deleting from elastic skipped");
         }
+    }
+
+    ProcessResult processAndIndex(Path splitPath, Path processedPath, ProcessContext context) throws IOException {
+        File[] splitFiles = FileSort.byNumericPrefix(splitPath);
+        ProcessResult totalResult = ProcessResult.empty();
+        ElasticDiff totalChanges = ElasticDiff.empty();
+
+        for (File splitFile : splitFiles) {
+            Path splitFilePath = splitFile.toPath();
+            Path processedFilePath = processedPath.resolve(splitFile.getName() + ".jsonl");
+
+            log.info("[*] Processing part: {}", splitFilePath.getFileName());
+            ProcessResult partResult = processor.processFile(splitFilePath, context);
+            totalResult = totalResult.merge(partResult);
+
+            log.info("[*] Indexing part: {}", processedFilePath.getFileName());
+            ElasticDiff partChanges = indexer.indexFile(processedFilePath, config);
+            totalChanges = totalChanges.merge(partChanges);
+
+            if (partResult.hasErrors()) {
+                log.warn("[!] Part {} had {} field mapping failures - keeping files for debugging",
+                        splitFilePath.getFileName(), partResult.failedFields());
+            } else {
+                log.debug("[+] Part {} processed cleanly - removing local files", splitFilePath.getFileName());
+                Files.deleteIfExists(splitFilePath);
+                Files.deleteIfExists(processedFilePath);
+            }
+        }
+
+        log.info("[+] Processing finished: {}", totalResult);
+        log.info("[+] Indexing finished with changes: {}", totalChanges);
+        return totalResult;
     }
 
     @Override

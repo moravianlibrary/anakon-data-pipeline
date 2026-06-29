@@ -1,6 +1,7 @@
 package cz.trinera.anakon.data_importer.delete;
 
 import co.elastic.clients.elasticsearch.core.BulkRequest;
+import cz.trinera.anakon.data_importer.common.FileSort;
 import cz.trinera.anakon.data_importer.common.elastic.ElasticsearchService;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +25,7 @@ public class Deleter {
             throw new IllegalArgumentException("Input must be a directory");
         }
 
-        File[] files = Objects.requireNonNull(inputDirectory.toFile().listFiles((_, _) -> true));
-        Arrays.sort(files, Comparator.comparingInt(f -> Integer.parseInt(f.getName().replaceAll("[^0-9]", ""))));
+        File[] files = FileSort.byNumericPrefix(inputDirectory);
 
         ElasticDiff totalDiff = ElasticDiff.empty();
         for (File file : files) {

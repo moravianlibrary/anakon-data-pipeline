@@ -3,10 +3,7 @@ package cz.trinera.anakon.data_importer.run;
 import cz.trinera.anakon.data_importer.common.time.FlexibleDateConverter;
 import cz.trinera.anakon.data_importer.download.aleph.AlephDownloader;
 import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
-import cz.trinera.anakon.data_importer.index.Indexer;
 import cz.trinera.anakon.data_importer.process.ProcessContext;
-import cz.trinera.anakon.data_importer.process.ProcessResult;
-import cz.trinera.anakon.data_importer.process.Processor;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
@@ -44,12 +41,6 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
     @Inject
     private Splitter splitter;
 
-    @Inject
-    private Processor processor;
-
-    @Inject
-    private Indexer indexer;
-
     @Override
     public Integer call() throws Exception {
         RunCommand rootParent = parent.parent;
@@ -76,12 +67,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
                 rootParent.additionalControlFields
         );
 
-        log.info("[*] Processing " + downloadDirectory + " files to: " + processedPath);
-        ProcessResult processResult = processor.processDirectory(downloadDirectory, context);
-        log.info("[+] Processing finished: " + processResult);
-
-        log.info("[*] Indexing " + processedPath + " files to elastic");
-        indexer.indexDirectory(processedPath, rootParent.config);
+        rootParent.processAndIndex(splitDirectory, processedPath, context);
 
         return ExitCode.OK;
     }

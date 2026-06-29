@@ -1,5 +1,6 @@
 package cz.trinera.anakon.data_importer.process;
 
+import cz.trinera.anakon.data_importer.common.FileSort;
 import cz.trinera.anakon.data_importer.common.marc.InlineMarcRecordListener;
 import cz.trinera.anakon.data_importer.common.marc.parser.MarcParser;
 import cz.trinera.anakon.data_importer.common.marc.parser.MarcParsers;
@@ -11,12 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
@@ -27,11 +24,7 @@ public class Processor {
     private final RecordProcessor recordProcessor;
 
     public ProcessResult processDirectory(Path inputDir, ProcessContext context) throws IOException {
-        File[] files = Objects.requireNonNull(inputDir.toFile().listFiles((_, _) -> true));
-        Arrays.sort(files, Comparator.comparing(f -> {
-            String digits = f.getName().replaceAll("[^0-9]", "");
-            return digits.isEmpty() ? BigInteger.ZERO : new BigInteger(digits);
-        }));
+        File[] files = FileSort.byNumericPrefix(inputDir);
 
         ProcessResult total = ProcessResult.empty();
         for (File file : files) {
