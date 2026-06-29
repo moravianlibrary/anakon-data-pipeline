@@ -93,6 +93,7 @@ public class RunRemoteCommand implements Callable<Integer> {
             log.info("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
             ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
             unpacker.unpack(downloadedFile, unpackDirectory);
+            Files.delete(downloadedFile);
         }
 
         parent.runInDirectory(unpackDirectory, splitPath, processedPath);
