@@ -16,7 +16,7 @@ public class DataFieldValidator {
     }
 
     private void validateTag(MarcField field, Issues issues) {
-        if (field.isTagValid() || field.getTag().isBlank()) {
+        if (!field.isTagValid() || field.getTag().isBlank()) {
             issues.addIssue(Issue.fromDataField(IssueType.INVALID_TAG, field));
         }
     }
