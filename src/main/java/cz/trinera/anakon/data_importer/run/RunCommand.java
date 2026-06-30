@@ -98,26 +98,31 @@ public class RunCommand implements Runnable {
 
     ProcessResult processAndIndex(Path splitPath, Path processedPath, ProcessContext context) throws IOException {
         File[] splitFiles = FileSort.byNumericPrefix(splitPath);
+        int total = splitFiles.length;
+        int partWidth = String.valueOf(total).length();
         ProcessResult totalResult = ProcessResult.empty();
         ElasticDiff totalChanges = ElasticDiff.empty();
 
-        for (File splitFile : splitFiles) {
+        log.info("[*] Processing {} parts", total);
+
+        for (int i = 0; i < splitFiles.length; i++) {
+            File splitFile = splitFiles[i];
             Path splitFilePath = splitFile.toPath();
             Path processedFilePath = processedPath.resolve(splitFile.getName() + ".jsonl");
+            String part = String.format("%" + partWidth + "d/%d", i + 1, total);
 
-            log.info("[*] Processing part: {}", splitFilePath.getFileName());
+            log.info("[*] {}  process  {}", part, splitFilePath.getFileName());
             ProcessResult partResult = processor.processFile(splitFilePath, context);
             totalResult = totalResult.merge(partResult);
 
-            log.info("[*] Indexing part: {}", processedFilePath.getFileName());
+            log.info("[*] {}  index    {}", part, processedFilePath.getFileName());
             ElasticDiff partChanges = indexer.indexFile(processedFilePath, config);
             totalChanges = totalChanges.merge(partChanges);
 
             if (partResult.hasErrors()) {
-                log.warn("[!] Part {} had {} field mapping failures - keeping files for debugging",
-                        splitFilePath.getFileName(), partResult.failedFields());
+                log.warn("[!] {}  errors   {} field mapping failures", part, partResult.failedFields());
             } else {
-                log.debug("[+] Part {} processed cleanly - removing local files", splitFilePath.getFileName());
+                log.debug("[+] {}  clean    removing local files", part);
                 Files.deleteIfExists(splitFilePath);
                 Files.deleteIfExists(processedFilePath);
             }
