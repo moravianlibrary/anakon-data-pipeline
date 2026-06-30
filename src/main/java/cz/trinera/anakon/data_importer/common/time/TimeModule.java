@@ -5,13 +5,14 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 
 import java.time.Clock;
+import java.time.ZoneId;
 
 public class TimeModule extends AbstractModule {
 
     @Provides
     @Singleton
     public Clock provideClock() {
-        return Clock.systemDefaultZone();
+        return Clock.system(ZoneId.of("Europe/Prague"));
     }
 
 }

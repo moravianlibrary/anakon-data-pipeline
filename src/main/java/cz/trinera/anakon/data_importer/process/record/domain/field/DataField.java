@@ -19,7 +19,7 @@ public record DataField(
         @JsonInclude(JsonInclude.Include.NON_NULL)
         Character ind2,
 
-        @JsonIgnore // we serialize this by this.subfieldMap()
+        @JsonIgnore
         List<Subfield> subfields
 ) implements Field {
 
@@ -30,8 +30,11 @@ public record DataField(
     }
 
     @JsonProperty("_all")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public String allSubfields() {
-        return subfields.stream().map(Subfield::value).collect(Collectors.joining());
+        if (subfields == null || subfields.isEmpty()) return null;
+        String result = subfields.stream().map(Subfield::value).collect(Collectors.joining());
+        return result.isEmpty() ? null : result;
     }
 
 }

@@ -4,7 +4,7 @@ import cz.trinera.anakon.data_importer.process.ProcessContext;
 import cz.trinera.anakon.data_importer.process.ProcessResult;
 import cz.trinera.anakon.data_importer.process.record.domain.field.DataField;
 import cz.trinera.anakon.data_importer.process.record.mapper.*;
-import cz.trinera.anakon.data_importer.process.record.validate.*;
+import cz.trinera.anakon.data_importer.process.record.validate.Issues;
 import cz.trinera.anakon.data_importer.process.record.writer.JsonWriter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -13,12 +13,12 @@ import org.xbib.marc.Marc;
 import org.xbib.marc.MarcField;
 import org.xbib.marc.MarcRecord;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,8 +31,7 @@ class RecordProcessorTest {
     private final Clock clock = Clock.fixed(Instant.parse("2026-06-23T12:30:00Z"), ZoneId.of("UTC"));
     private final JsonWriter jsonWriter = new JsonWriter();
     private final RecordProcessor processor = new RecordProcessor(
-            new RecordValidator(new FieldValidator(new ControlFieldValidator(), new DataFieldValidator())),
-            new RecordMapper(new FieldMapper(new ControlFieldMapper(), new DataFieldMapper()), clock),
+            new RecordMapper(new ControlFieldMapper(), new DataFieldMapper(), clock),
             jsonWriter
     );
 
@@ -76,13 +75,12 @@ class RecordProcessorTest {
     @Test
     void record_fieldThatFailsToMap_countsAsFailedField() {
         RecordProcessor processorWithFailure = new RecordProcessor(
-                new RecordValidator(new FieldValidator(new ControlFieldValidator(), new DataFieldValidator())),
-                new RecordMapper(new FieldMapper(new ControlFieldMapper(), new DataFieldMapper() {
+                new RecordMapper(new ControlFieldMapper(), new DataFieldMapper() {
                     @Override
-                    public DataField map(MarcField marcField) {
-                        throw new RuntimeException("mapping failure");
+                    public Optional<DataField> map(MarcField marcField, Issues issues) {
+                        return Optional.empty();
                     }
-                }), clock),
+                }, clock),
                 jsonWriter
         );
 
@@ -110,4 +108,5 @@ class RecordProcessorTest {
         String content = Files.readString(outputDir.resolve("file.m21.jsonl"));
         assertThat(content).contains("INVALID_INDICATOR");
     }
+
 }
