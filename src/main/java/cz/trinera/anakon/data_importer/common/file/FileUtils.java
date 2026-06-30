@@ -6,8 +6,12 @@ import java.io.IOException;
 import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -34,6 +38,14 @@ public class FileUtils {
             Files.deleteIfExists(directory);
         } catch (DirectoryNotEmptyException ignored) {
         }
+    }
+
+    public static void deleteAllExcept(Path directory, Path... keep) throws IOException {
+        Set<Path> resolved = Arrays.stream(keep)
+                .filter(Objects::nonNull)
+                .map(f -> directory.resolve(f).normalize())
+                .collect(Collectors.toSet());
+        deleteAllExcept(directory, resolved::contains);
     }
 
     public static void deleteAllExcept(Path directory, Predicate<Path> keep) throws IOException {

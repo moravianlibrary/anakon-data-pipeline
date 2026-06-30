@@ -94,7 +94,7 @@ public class RunRemoteCommand implements Callable<Integer> {
             unpacker.unpack(downloadedFile, unpackDirectory);
 
             Files.delete(downloadedFile);
-            FileUtils.deleteAllExcept(unpackDirectory, p -> p.equals(unpackDirectory.resolve(parent.pathToFile).normalize()));
+            FileUtils.deleteAllExcept(unpackDirectory, parent.pathToFile, parent.pathToDeleteFile);
         }
 
         parent.runInDirectory(unpackDirectory, splitPath, processedPath);
