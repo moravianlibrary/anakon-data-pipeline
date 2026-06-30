@@ -6,7 +6,6 @@ import org.xbib.marc.Marc;
 import org.xbib.marc.MarcListener;
 import org.xbib.marc.MarcRecordListener;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -14,15 +13,11 @@ import java.nio.file.Path;
 
 public class BinaryMarcParser implements MarcParser {
 
-    private Iso2709Validator validator = new Iso2709Validator();
+    private final Iso2709Validator validator = new Iso2709Validator();
 
     @Override
     public void parse(InputStream inputStream, MarcListener listener) throws IOException {
-        byte[] bytes = inputStream.readAllBytes();
-
-        validator.validate(bytes);
-
-        Marc.Builder builder = Marc.builder().setInputStream(new ByteArrayInputStream(bytes));
+        Marc.Builder builder = Marc.builder().setInputStream(validator.wrap(inputStream));
 
         builder.setMarcListener(listener);
 
@@ -32,11 +27,7 @@ public class BinaryMarcParser implements MarcParser {
 
     @Override
     public void parse(InputStream inputStream, MarcRecordListener listener) throws IOException {
-        byte[] bytes = inputStream.readAllBytes();
-
-        validator.validate(bytes);
-
-        Marc.Builder builder = Marc.builder().setInputStream(new ByteArrayInputStream(bytes));
+        Marc.Builder builder = Marc.builder().setInputStream(validator.wrap(inputStream));
 
         builder.setMarcRecordListener(listener);
 
