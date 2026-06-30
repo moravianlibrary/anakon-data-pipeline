@@ -113,12 +113,12 @@ public class RunCommand implements Runnable {
             Path processedFilePath = processedPath.resolve(splitFile.getName() + ".jsonl");
             String part = String.format("%" + partWidth + "d/%d", i + 1, total);
 
-            log.info("[*] {}  process  {}", part, splitFilePath.getFileName());
+            log.debug("[*] {}  process  {}", part, splitFilePath.getFileName());
             ProcessResult partResult = processor.processFile(splitFilePath, context);
             totalResult = totalResult.merge(partResult);
             Files.deleteIfExists(splitFilePath);
 
-            log.info("[*] {}  index    {}", part, processedFilePath.getFileName());
+            log.debug("[*] {}  index    {}", part, processedFilePath.getFileName());
             ElasticDiff partChanges = indexer.indexFile(processedFilePath, config);
             totalChanges = totalChanges.merge(partChanges);
             Files.deleteIfExists(processedFilePath);
