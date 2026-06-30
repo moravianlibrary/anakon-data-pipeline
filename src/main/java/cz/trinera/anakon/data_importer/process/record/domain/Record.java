@@ -20,7 +20,6 @@ public record Record(
         @JsonIgnore
         List<Field> fields,
 
-        @JsonInclude(JsonInclude.Include.NON_EMPTY)
         @JsonProperty("errors")
         List<Issue> issues
 ) {

@@ -2,8 +2,6 @@ package cz.trinera.anakon.data_importer.run;
 
 import cz.trinera.anakon.data_importer.common.file.FileSort;
 import cz.trinera.anakon.data_importer.delete.Deleter;
-import cz.trinera.anakon.data_importer.download.Downloader;
-import cz.trinera.anakon.data_importer.download.archive.ArchiveUnpackers;
 import cz.trinera.anakon.data_importer.index.Indexer;
 import cz.trinera.anakon.data_importer.process.ProcessContext;
 import cz.trinera.anakon.data_importer.process.ProcessResult;
@@ -65,12 +63,6 @@ public class RunCommand implements Runnable {
     }
 
     @Inject
-    private Downloader downloader;
-
-    @Inject
-    private ArchiveUnpackers unpackers;
-
-    @Inject
     private Splitter splitter;
 
     @Inject
@@ -93,12 +85,9 @@ public class RunCommand implements Runnable {
         splitter.splitFile(inputDirectory.resolve(pathToFile), splitPath, recordsPerFile);
 
         ProcessContext context = new ProcessContext(library, base, splitPath, processedPath, processedPath, additionalControlFields);
-        ProcessResult result = processAndIndex(splitPath, processedPath, context);
+        processAndIndex(splitPath, processedPath, context);
 
         if (pathToDeleteFile != null) {
-            if (result.hasErrors()) {
-                log.warn("[!] --force-delete is set: running delete despite field mapping failures");
-            }
             log.info("[*] Deleting " + inputDirectory.resolve(pathToDeleteFile) + " file from elastic");
             ElasticDiff deleteChanges = deleter.deleteFile(inputDirectory.resolve(pathToDeleteFile), config);
             log.info("[+] Finished with changes: " + deleteChanges);
