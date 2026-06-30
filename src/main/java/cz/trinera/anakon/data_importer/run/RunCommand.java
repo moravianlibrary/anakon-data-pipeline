@@ -49,7 +49,7 @@ public class RunCommand implements Runnable {
     @Option(names = {"-cf", "--control-fields"}, split = ",", description = "Additional control fields", scope = ScopeType.INHERIT)
     public Set<String> additionalControlFields = Set.of();
 
-    @Option(names = {"-r", "--records"}, description = "Records per file", defaultValue = "1000", scope = ScopeType.INHERIT)
+    @Option(names = {"-r", "--records"}, description = "Records per file", defaultValue = "10000", scope = ScopeType.INHERIT)
     public int recordsPerFile;
 
     public Properties config;
