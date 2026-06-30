@@ -98,6 +98,7 @@ public class RunRemoteCommand implements Callable<Integer> {
         }
 
         parent.runInDirectory(unpackDirectory, splitPath, processedPath);
+        cleanDirectoriesAfterRun(splitPath, processedPath, unpackDirectory);
 
         return ExitCode.OK;
     }
@@ -109,6 +110,12 @@ public class RunRemoteCommand implements Callable<Integer> {
 
         String resolvedDate = DateTimeFormatter.ofPattern(format).format(fromDate);
         return url.replace("{}", resolvedDate);
+    }
+
+    private static void cleanDirectoriesAfterRun(Path splitPath, Path processedPath, Path unpackDirectory) throws IOException {
+        FileUtils.deleteIfEmpty(splitPath);
+        FileUtils.deleteIfEmpty(processedPath);
+        FileUtils.deleteIfEmpty(unpackDirectory);
     }
 
     private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path unpackDirectory, Path splitPath, Path processedPath) throws IOException, InterruptedException {

@@ -70,8 +70,15 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         );
 
         rootParent.processAndIndex(splitDirectory, processedPath, context);
+        cleanDirectoriesAfterRun(splitDirectory, processedPath, downloadDirectory);
 
         return ExitCode.OK;
+    }
+
+    private static void cleanDirectoriesAfterRun(Path splitDirectory, Path processedPath, Path downloadDirectory) throws IOException {
+        FileUtils.deleteIfEmpty(splitDirectory);
+        FileUtils.deleteIfEmpty(processedPath);
+        FileUtils.deleteIfEmpty(downloadDirectory);
     }
 
     private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path splitDirectory, Path processedPath) throws IOException, InterruptedException {

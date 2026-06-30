@@ -25,8 +25,14 @@ public class RunLocalCommand implements Callable<Integer> {
         cleanDirectoriesBeforeRun(splitPath, processedPath);
 
         parent.runInDirectory(parent.pathToFile.getParent(), splitPath, processedPath);
+        cleanDirectoriesAfterRun(splitPath, processedPath);
 
         return ExitCode.OK;
+    }
+
+    private static void cleanDirectoriesAfterRun(Path splitPath, Path processedPath) throws IOException {
+        FileUtils.deleteIfEmpty(splitPath);
+        FileUtils.deleteIfEmpty(processedPath);
     }
 
     private static void cleanDirectoriesBeforeRun(Path splitPath, Path processedPath) throws IOException, InterruptedException {

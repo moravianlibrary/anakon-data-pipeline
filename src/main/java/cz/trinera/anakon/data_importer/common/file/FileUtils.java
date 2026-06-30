@@ -29,6 +29,13 @@ public class FileUtils {
         }
     }
 
+    public static void deleteIfEmpty(Path directory) throws IOException {
+        try {
+            Files.deleteIfExists(directory);
+        } catch (DirectoryNotEmptyException ignored) {
+        }
+    }
+
     public static void deleteAllExcept(Path directory, Predicate<Path> keep) throws IOException {
         try (Stream<Path> stream = Files.walk(directory)) {
             stream.sorted(Comparator.reverseOrder())
