@@ -15,8 +15,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class RecordMapper {
@@ -40,10 +42,19 @@ public class RecordMapper {
         MarcField idField = marcRecord.getFirst("001");
 
         String id = idField == null
-                ? Hashing.goodFastHash(32).hashString(marcRecord.toString(), StandardCharsets.UTF_8).toString()
+                ? hashFromFields(marcRecord)
                 : idField.getValue();
 
         return context.library() + ":" + context.base() + ":" + id;
+    }
+
+    private String hashFromFields(MarcRecord marcRecord) {
+        String content = marcRecord.getFields().stream()
+                .sorted()
+                .limit(10)
+                .map(MarcField::toString)
+                .collect(Collectors.joining("|"));
+        return Hashing.murmur3_32_fixed().hashString(content, StandardCharsets.UTF_8).toString();
     }
 
     private Metadata mapMetadata(ProcessContext context) {
