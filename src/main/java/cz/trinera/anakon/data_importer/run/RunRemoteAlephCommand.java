@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -56,6 +57,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
         log.info("[*] Splitting " + paths.size() + " files to: " + splitDirectory);
         for (Path path : paths) {
             splitter.splitFile(path, splitDirectory, 5000);
+            Files.deleteIfExists(path);
         }
 
         ProcessContext context = new ProcessContext(

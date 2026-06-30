@@ -75,14 +75,16 @@ public class RunCommand implements Runnable {
     private Deleter deleter;
 
     public void runInDirectory(Path inputDirectory, Path splitPath, Path processedPath) throws IOException {
+        Path inputFile = inputDirectory.resolve(pathToFile);
 
-        if (Files.size(inputDirectory.resolve(pathToFile)) == 0) {
+        if (Files.size(inputFile) == 0) {
             log.info("[*] Input file is empty, nothing to process");
             return;
         }
 
         log.info("[*] Splitting " + inputDirectory + " files to: " + splitPath);
-        splitter.splitFile(inputDirectory.resolve(pathToFile), splitPath, recordsPerFile);
+        splitter.splitFile(inputFile, splitPath, recordsPerFile);
+        Files.deleteIfExists(inputFile);
 
         ProcessContext context = new ProcessContext(library, base, splitPath, processedPath, processedPath, additionalControlFields);
         processAndIndex(splitPath, processedPath, context);
@@ -114,17 +116,15 @@ public class RunCommand implements Runnable {
             log.info("[*] {}  process  {}", part, splitFilePath.getFileName());
             ProcessResult partResult = processor.processFile(splitFilePath, context);
             totalResult = totalResult.merge(partResult);
+            Files.deleteIfExists(splitFilePath);
 
             log.info("[*] {}  index    {}", part, processedFilePath.getFileName());
             ElasticDiff partChanges = indexer.indexFile(processedFilePath, config);
             totalChanges = totalChanges.merge(partChanges);
+            Files.deleteIfExists(processedFilePath);
 
             if (partResult.hasErrors()) {
                 log.warn("[!] {}  errors   {} field mapping failures", part, partResult.failedFields());
-            } else {
-                log.debug("[+] {}  clean    removing local files", part);
-                Files.deleteIfExists(splitFilePath);
-                Files.deleteIfExists(processedFilePath);
             }
         }
 
