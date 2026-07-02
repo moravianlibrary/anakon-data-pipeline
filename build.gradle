@@ -7,7 +7,8 @@ group = 'cz.trinera.anakon.data_importer'
 version = '2.0'
 
 application {
-    mainClass = 'cz.trinera.anakon.data_importer.cli.AnakonCli'
+    mainClass = 'cz.trinera.anakon.data_importer.AnakonCli'
+    applicationDefaultJvmArgs = ["-Dslf4j.internal.verbosity=WARN"]
 }
 
 repositories {
@@ -28,32 +29,45 @@ jar {
 
 dependencies {
     // Marc
-    implementation 'org.xbib:marc:2.8.0'
+    implementation 'org.xbib:marc:2.14.1'
 
     // Elasticsearch Java Client
     implementation 'co.elastic.clients:elasticsearch-java:8.12.2'
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.1' // JSON processing
-    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.16.1'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.0' // JSON processing
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.22.0'
 
     // Logging
-    compileOnly 'org.projectlombok:lombok:1.18.42'
-    annotationProcessor 'org.projectlombok:lombok:1.18.42'
-    implementation 'org.slf4j:slf4j-api:2.0.9'
-    implementation 'ch.qos.logback:logback-classic:1.5.13'
+    compileOnly 'org.projectlombok:lombok:1.18.46'
+    annotationProcessor 'org.projectlombok:lombok:1.18.46'
+    implementation 'org.slf4j:slf4j-api:2.0.18'
+    implementation 'ch.qos.logback:logback-classic:1.5.34'
 
     // Cli
-    implementation 'info.picocli:picocli:4.7.5'
+    implementation 'info.picocli:picocli:4.7.7'
+
+    // Dependency Injection
+    implementation 'com.google.inject:guice:7.0.0'
 
     // Gzip
-    implementation 'org.apache.commons:commons-compress:1.26.0'
+    implementation 'org.apache.commons:commons-compress:1.28.0'
 
     // Tests
-    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation platform('org.junit:junit-bom:6.1.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation("org.assertj:assertj-core:3.27.7")
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+    testImplementation 'org.wiremock:wiremock:3.13.2'
+    testImplementation 'io.github.origin-energy:java-snapshot-testing-junit5:4.0.5'
+    testImplementation platform('org.testcontainers:testcontainers-bom:1.20.4')
+    testImplementation 'org.testcontainers:elasticsearch'
+    testImplementation 'org.testcontainers:junit-jupiter'
 }
 
 test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'integration'
+    }
+    onlyIf {
+        gradle.startParameter.taskNames.any { it.toLowerCase().endsWith('test') }
+    }
 }
