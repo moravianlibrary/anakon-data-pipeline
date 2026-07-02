@@ -33,13 +33,6 @@ public class FileUtils {
         }
     }
 
-    public static void deleteIfEmpty(Path directory) throws IOException {
-        try {
-            Files.deleteIfExists(directory);
-        } catch (DirectoryNotEmptyException ignored) {
-        }
-    }
-
     public static void deleteAllExcept(Path directory, Path... keep) throws IOException {
         Set<Path> resolved = Arrays.stream(keep)
                 .filter(Objects::nonNull)

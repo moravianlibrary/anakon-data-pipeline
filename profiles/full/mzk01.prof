@@ -2,5 +2,7 @@
 --base MZK01
 
 --url http://aleph.mzk.cz/export/anakon/export-v-iso-{}.tar.gz
---date today
+--date sunday
 --file mzk01all-z30.iso
+
+--control-fields FMT,SYS

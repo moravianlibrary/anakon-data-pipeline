@@ -6,6 +6,7 @@ import cz.trinera.anakon.data_importer.process.record.validate.Issues;
 import org.xbib.marc.MarcField;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class ControlFieldMapper {
 
@@ -14,7 +15,16 @@ public class ControlFieldMapper {
             issues.addControlFieldIssue(IssueType.INVALID_TAG, marcField);
             return Optional.empty();
         }
-        return Optional.of(new ControlField("cf_" + marcField.getTag(), marcField.getValue()));
+
+        String value = marcField.isControl() ? marcField.getValue() : toControlField(marcField);
+
+        return Optional.of(new ControlField("cf_" + marcField.getTag(), value));
+    }
+
+    private static String toControlField(MarcField field) {
+        return field.getSubfields().stream()
+                .map(sf -> sf.getId() + sf.getValue())
+                .collect(Collectors.joining());
     }
 
     private boolean isTagValid(String tag) {

@@ -33,7 +33,7 @@ public record DataField(
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public String allSubfields() {
         if (subfields == null || subfields.isEmpty()) return null;
-        String result = subfields.stream().map(Subfield::value).collect(Collectors.joining());
+        String result = subfields.stream().map(Subfield::value).collect(Collectors.joining(" "));
         return result.isEmpty() ? null : result;
     }
 

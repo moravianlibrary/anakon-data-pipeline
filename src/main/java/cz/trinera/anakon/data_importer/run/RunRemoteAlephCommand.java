@@ -46,39 +46,47 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
     public Integer call() throws Exception {
         RunCommand rootParent = parent.parent;
 
-        Path downloadDirectory = rootParent.outputPath.resolve("download", rootParent.base);
-        Path splitDirectory = rootParent.outputPath.resolve("split", rootParent.base);
-        Path processedPath = rootParent.outputPath.resolve("processed/" + rootParent.base);
-        cleanDirectoriesBeforeRun(downloadDirectory, splitDirectory, processedPath);
+        try (AutoCloseable ignored = rootParent.mdcContext()) {
+            log.info("[*] Starting aleph run for {}/{} (runId={})", rootParent.library, rootParent.base, rootParent.runId);
 
-        log.info("[*] Downloading setId " + rootParent.base + " to: " + downloadDirectory);
-        List<Path> paths = alephDownloader.downloadFromDate(URI.create(parent.url), rootParent.base, fromDate.atStartOfDay(), downloadDirectory);
+            Path downloadDirectory = rootParent.scopedPath("download");
+            Path splitDirectory = rootParent.scopedPath("split");
+            Path processedPath = rootParent.scopedPath("processed");
+            cleanDirectoriesBeforeRun(downloadDirectory, splitDirectory, processedPath);
 
-        log.info("[*] Splitting " + paths.size() + " files to: " + splitDirectory);
-        for (Path path : paths) {
-            splitter.splitFile(path, splitDirectory, 5000);
-            Files.deleteIfExists(path);
+            try {
+                log.info("[*] Downloading setId " + rootParent.base + " to: " + downloadDirectory);
+                List<Path> paths = alephDownloader.downloadFromDate(URI.create(parent.url), rootParent.base, fromDate.atStartOfDay(), downloadDirectory);
+
+                log.info("[*] Splitting " + paths.size() + " files to: " + splitDirectory);
+                for (Path path : paths) {
+                    splitter.splitFile(path, splitDirectory, 5000);
+                    Files.deleteIfExists(path);
+                }
+
+                ProcessContext context = new ProcessContext(
+                        rootParent.library,
+                        rootParent.base,
+                        splitDirectory,
+                        processedPath,
+                        processedPath,
+                        rootParent.additionalControlFields
+                );
+
+                rootParent.processAndIndex(splitDirectory, processedPath, context);
+            } finally {
+                cleanDirectoriesAfterRun(splitDirectory, processedPath, downloadDirectory);
+            }
+
+            log.info("[+] Finished aleph run for {}/{} (runId={})", rootParent.library, rootParent.base, rootParent.runId);
+            return ExitCode.OK;
         }
-
-        ProcessContext context = new ProcessContext(
-                rootParent.library,
-                rootParent.base,
-                splitDirectory,
-                processedPath,
-                processedPath,
-                rootParent.additionalControlFields
-        );
-
-        rootParent.processAndIndex(splitDirectory, processedPath, context);
-        cleanDirectoriesAfterRun(splitDirectory, processedPath, downloadDirectory);
-
-        return ExitCode.OK;
     }
 
-    private static void cleanDirectoriesAfterRun(Path splitDirectory, Path processedPath, Path downloadDirectory) throws IOException {
-        FileUtils.deleteIfEmpty(splitDirectory);
-        FileUtils.deleteIfEmpty(processedPath);
-        FileUtils.deleteIfEmpty(downloadDirectory);
+    private static void cleanDirectoriesAfterRun(Path splitDirectory, Path processedPath, Path downloadDirectory) throws IOException, InterruptedException {
+        FileUtils.deleteDirectory(splitDirectory);
+        FileUtils.deleteDirectory(processedPath);
+        FileUtils.deleteDirectory(downloadDirectory);
     }
 
     private static void cleanDirectoriesBeforeRun(Path downloadDirectory, Path splitDirectory, Path processedPath) throws IOException, InterruptedException {

@@ -33,20 +33,21 @@ public class RecordMapper {
     private final Clock clock;
 
     public MappingResult map(MarcRecord marcRecord, ProcessContext context) {
+        Set<String> additionalControlFields = context.additionalControlFields();
+
         String id = buildId(marcRecord, context);
         String leader = marcRecord.getRecordLabel().toString();
         Metadata metadata = mapMetadata(context);
         Issues issues = new Issues();
 
-        Set<String> additionalControlFields = context.additionalControlFields();
         Map<Boolean, List<MarcField>> partitioned = marcRecord.getFields().stream()
                 .collect(Collectors.partitioningBy(f -> isControlField(f, additionalControlFields)));
 
         List<ControlField> controlFields = partitioned.get(true).stream()
-                .flatMap(f -> controlFieldMapper.map(f, issues).stream())
+                .flatMap(marcField -> controlFieldMapper.map(marcField, issues).stream())
                 .toList();
         List<DataField> dataFields = partitioned.get(false).stream()
-                .flatMap(f -> dataFieldMapper.map(f, issues).stream())
+                .flatMap(marcField -> dataFieldMapper.map(marcField, issues).stream())
                 .toList();
 
         int failedFields = marcRecord.getFields().size() - controlFields.size() - dataFields.size();

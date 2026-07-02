@@ -20,19 +20,27 @@ public class RunLocalCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        Path splitPath = parent.outputPath.resolve("split/" + parent.base);
-        Path processedPath = parent.outputPath.resolve("processed/" + parent.base);
-        cleanDirectoriesBeforeRun(splitPath, processedPath);
+        try (AutoCloseable ignored = parent.mdcContext()) {
+            log.info("[*] Starting local run for {}/{} (runId={})", parent.library, parent.base, parent.runId);
 
-        parent.runInDirectory(parent.pathToFile.getParent(), splitPath, processedPath);
-        cleanDirectoriesAfterRun(splitPath, processedPath);
+            Path splitPath = parent.scopedPath("split");
+            Path processedPath = parent.scopedPath("processed");
+            cleanDirectoriesBeforeRun(splitPath, processedPath);
 
-        return ExitCode.OK;
+            try {
+                parent.runInDirectory(parent.pathToFile.getParent(), splitPath, processedPath);
+            } finally {
+                cleanDirectoriesAfterRun(splitPath, processedPath);
+            }
+
+            log.info("[+] Finished local run for {}/{} (runId={})", parent.library, parent.base, parent.runId);
+            return ExitCode.OK;
+        }
     }
 
-    private static void cleanDirectoriesAfterRun(Path splitPath, Path processedPath) throws IOException {
-        FileUtils.deleteIfEmpty(splitPath);
-        FileUtils.deleteIfEmpty(processedPath);
+    private static void cleanDirectoriesAfterRun(Path splitPath, Path processedPath) throws IOException, InterruptedException {
+        FileUtils.deleteDirectory(splitPath);
+        FileUtils.deleteDirectory(processedPath);
     }
 
     private static void cleanDirectoriesBeforeRun(Path splitPath, Path processedPath) throws IOException, InterruptedException {

@@ -64,7 +64,7 @@ public class AnakonCli implements Runnable {
 
     private static void printExecutionTime(long startTime) {
         Duration duration = Duration.ofNanos(System.nanoTime() - startTime);
-        System.out.printf("Execution took %s%n", TimeFormatter.toHumanReadable(duration));
+        log.info("Execution took {}", TimeFormatter.toHumanReadable(duration));
     }
 
     private static String buildCommandTree(Help help) {

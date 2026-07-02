@@ -2,5 +2,7 @@
 --base CZT01
 
 --url http://aleph.mzk.cz/export/anakon/export-v-iso-{}.tar.gz
---date today
+--date sunday
 --file czt01all.iso
+
+--control-fields FMT,SYS

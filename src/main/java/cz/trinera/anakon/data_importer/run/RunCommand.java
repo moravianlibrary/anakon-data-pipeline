@@ -9,6 +9,7 @@ import cz.trinera.anakon.data_importer.process.Processor;
 import cz.trinera.anakon.data_importer.split.Splitter;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 import java.io.File;
 import java.io.IOException;
@@ -62,6 +63,12 @@ public class RunCommand implements Runnable {
         }
     }
 
+    /**
+     * Unique per-process suffix so that two runs for the same base (e.g. a full and an
+     * update run overlapping) never share a split/processed/download directory.
+     */
+    public final String runId = String.valueOf(ProcessHandle.current().pid());
+
     @Inject
     private Splitter splitter;
 
@@ -73,6 +80,26 @@ public class RunCommand implements Runnable {
 
     @Inject
     private Deleter deleter;
+
+    /** Scratch directory for this run, namespaced by base and runId to avoid collisions with other runs. */
+    public Path scopedPath(String subdir) {
+        return outputPath.resolve(subdir).resolve(base + "-" + runId);
+    }
+
+    /**
+     * Tags every log line for the duration of this run with library/base/runId so that,
+     * if two runs ever end up interleaved in the same log file, that's immediately visible.
+     */
+    public AutoCloseable mdcContext() {
+        MDC.put("library", library);
+        MDC.put("base", base);
+        MDC.put("runId", runId);
+        return () -> {
+            MDC.remove("library");
+            MDC.remove("base");
+            MDC.remove("runId");
+        };
+    }
 
     public void runInDirectory(Path inputDirectory, Path splitPath, Path processedPath) throws IOException {
         Path inputFile = inputDirectory.resolve(pathToFile);
