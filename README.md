@@ -1,138 +1,178 @@
 # Anakon Data Importer
 
-A command-line tool for uploading Marc21 (M21) files into ElasticSearch, built using the 
-[xbib/marc](https://github.com/xbib/marc) library. This project supports processing multiple 
-library profiles, handling both daily incremental updates and weekly full dataset synchronizations.
+A command-line tool for importing Marc21 (M21) records into ElasticSearch, built using the
+[xbib/marc](https://github.com/xbib/marc) library. It downloads M21 exports from library servers
+(Aleph, MZK, NKP, …), transforms them to JSON, and bulk-indexes them, supporting both daily
+incremental updates and weekly full dataset synchronizations across multiple library profiles.
 
 ## Prerequisites
 
 Before running the application, ensure you have the following installed:
 - **Java** (JDK 17 or higher required)
-- Gradle (Optional, if you prefer using the provided ./gradlew wrapper)
-- **ElasticSearch** (Accessible locally or remotely based on your config)
-- Docker & Docker Compose (Optional, for running local ElasticSearch/Kibana)
-- Bash (For running the wrapper and pipeline scripts)
+- Gradle (optional — the provided `./gradlew` wrapper is used throughout)
+- **ElasticSearch** (accessible locally or remotely based on your config)
+- Docker & Docker Compose (optional, for running local ElasticSearch/Kibana)
 
 ## Local Environment Setup (Docker)
 
-If you are developing locally and need an ElasticSearch and Kibana instance, you can easily start them up using 
-Docker Compose. Simply run:
+If you are developing locally and need an ElasticSearch and Kibana instance, start them with
+Docker Compose:
 
 ```bash
 docker-compose up -d
 ```
 
-Kibana will be available at http://localhost:5601, allowing you to inspect the indexed Marc21 records.
+This starts ElasticSearch on `:9200` and Kibana on `:5601`, and an `es-init` container that creates
+the `anakon_test` index from `index-settings.json`. Kibana lets you inspect the indexed records.
+
+## Build
+
+```bash
+# Build the fat (runnable) jar → build/libs/anakon-data-pipeline-2.0.jar
+./gradlew build
+
+# Or run directly from source; --args holds the full command line
+./gradlew run --args="--help"
+```
 
 ## Configuration
 
-The application relies on two layers of configuration to remain flexible across different environments and libraries.
+The application uses two layers of configuration to stay flexible across environments and libraries.
 
-### 1. Main Configuration (`config.properties`)
+### 1. ElasticSearch config (`config*.properties`)
 
-Located in `src/main/resources/`, this file stores your environment-specific application settings, 
-such as ElasticSearch connection details, database credentials, and internal app configurations.
+Located in `src/main/resources/` (`config.properties`, `config-prod.properties`,
+`config-test.properties`), these hold the ElasticSearch connection settings. Pass the desired file to
+a command with `--config`. Keys:
 
-### 2. Library Profiles (`profiles/*.env`)
-
-Because the importer handles data for multiple libraries (e.g., MZK, NKP), library-specific variables are 
-decoupled into `.env` files inside the `./profiles/` directory. We can automatically apply these profiles using `-p` 
-or `--profile` flag in the `./run.sh` cli, saving you from typing long commands. An example `mzk01.env` looks like this:
-
-```bash
-LIBRARY_ID=mzk
-BASE_ID=MZK01
-# File names for updates
-FILE_UPDATE_NAME="aktualizovane-z30-mzk01.iso"
-FILE_DELETE_NAME="deleted-mzk01.sys"
-# File name for full syncs
-FILE_FULL_NAME="mzk01all-z30.iso"
+```properties
+es.host=localhost
+es.port=9200
+es.scheme=http
+es.username=elastic
+es.password=heslo
+es.index=anakon_test
 ```
 
-## How to Run the Application
+### 2. Library profiles (`profiles/*.prof`)
 
-There are multiple ways to execute the tool depending on your needs, ranging from direct Java execution to fully automated pipelines.
+Because the importer handles many libraries, per-library options are decoupled into picocli
+**argument files** under `profiles/`, split into two sets:
 
-### Option 1: Direct Execution (Java / Gradle)
+- `profiles/full/*.prof` — weekly **full** synchronizations
+- `profiles/update/*.prof` — daily **incremental** updates
 
-If you are developing or debugging, you can run the Java application directly:
+A profile is passed on the command line with the `@` prefix (e.g. `@profiles/update/mzk01.prof`); its
+contents are expanded into the command's arguments. An example `profiles/update/mzk01.prof`:
 
-#### Using Gradle Wrapper:
+```
+--library mzk
+--base MZK01
 
-```bash
-./gradlew run --args="index local --base=MZK01 --library=mzk --input=./data/file.iso --config=src/main/resources/config.properties"
+--url http://aleph.mzk.cz/export/anakon/export-akt-iso-{}.tar.gz
+--file aktualizovane-z30-mzk01.iso
+--delete-file deleted-mzk01.sys
+
+--control-fields FMT,SYS
 ```
 
-#### Using the compiled JAR:
+A `{}` placeholder in `--url` is replaced by the resolved date (see `--date` / `--format` below).
+
+## Usage
+
+Run the built jar (or substitute `./gradlew run --args="…"`):
 
 ```bash
-./gradlew build
-java -jar build/libs/anakon-data-pipeline-1.0.jar index local --base=MZK01 --library=mzk --input=./data/file.iso --config=src/main/resources/config.properties
+java -jar build/libs/anakon-data-pipeline-2.0.jar [COMMAND] [OPTIONS]
 ```
 
-### Option 2: The CLI Wrapper (`./run.sh`)
+### Command overview
 
-The ./run.sh script is a convenient wrapper that automatically loads your library profiles and runs the underlying Java application.
-
-#### Examples:
-
-```bash
-# Show available commands
-./run.sh --help
-
-# Download yesterday's updates using the mzk01 profile for authentication
-./run.sh -p mzk01 download --output ./data/download --yesterday
-
-# Index local files using a profile and specific config
-./run.sh -p mzk01 index local --input ./data/file.iso --config src/main/resources/config.properties
 ```
-
-### Option 3: Automated Pipeline (`./pipelines/*`)
-
-For daily operations, the `./pipelines/*` scripts orchestrate the entire workflow. They handle downloading the data 
-archive, extracting it, and iterating through all defined library profiles to index updates and process deletions.
-
-#### Run a daily update (defaults to today update):
-
-```bash
-./pipelines/sync-mzk.sh
-```
-
-#### Run a full synchronization:
-
-```bash
-./pipelines/sync-mzk.sh --full
-```
-
-#### Run an update for a specific library and skip the download phase:
-
-```bash
-./pipelines/sync-mzk.sh --profile mzk01 --skip-download
-```
-
-### Automation (Cron Job)
-
-To automate the pipeline on a Linux server, you can use cron. 
-The following configuration runs a full sync every Monday morning, and a daily incremental update every other day.
-1. Open your crontab: `crontab -e`
-2. Add the lines from `pipelines/sync-mzk.cron` (ensure you use absolute paths)
-
-## Available Commands (`--help`)
-
-Below is the standard help output for the core Java application:
-
-```bash
 Usage: anakon-data-importer [-hV] [COMMAND]
 Tool for managing, splitting, and indexing Marc21 files.
-  -h, --help      Show this help message and exit.
-  -V, --version   Print version information and exit.
 Commands:
+  download   Download from a server (downloads + unpacks an archive).
   split      Split an M21 file (XML or binary) into smaller chunks.
-  index      Index records into ElasticSearch
-    aleph    Index Marc21 from Aleph database.
-    local    Index M21 files or directories (XML or binary).
-    delete   Delete M21 records from Elastic using file or directories.
-  download   Download a M21 change files from remote server.
-    aleph    Download form Aleph server.
-    mzk      Download from MZK server.
+  process    Process an M21 file/dir (XML or binary) into ElasticSearch JSONL.
+  index      Index a JSONL file/dir into ElasticSearch.
+  delete     Delete records listed in an id file/dir from ElasticSearch.
+  run        Run the full pipeline end-to-end.
+    local    …from a local file.
+    remote   …downloading from a remote server.
 ```
+
+The single-stage commands (`download`, `split`, `process`, `index`, `delete`) are useful for
+development and debugging one step at a time. For day-to-day imports use `run`, which chains the
+whole pipeline: **download → unpack → split → process → index → delete**.
+
+### `run` — the pipeline
+
+`run` shares these options across its subcommands: `-l/--library`, `-b/--base`, `-f/--file`,
+`--delete-file`, `-o/--output` (scratch/output dir), `-c/--config`, `-cf/--control-fields`,
+`-r/--records` (records per split file, default `10000`). In practice most of these come from a
+profile, so you supply only `--config` and `--output` on the command line.
+
+```bash
+# Full sync for MZK from Aleph, using the full profile
+java -jar build/libs/anakon-data-pipeline-2.0.jar run remote aleph @profiles/full/mzk01.prof \
+    --config src/main/resources/config-prod.properties --output ./data
+
+# Daily incremental update (the update profile supplies the akt-* url and delete file)
+java -jar build/libs/anakon-data-pipeline-2.0.jar run remote aleph @profiles/update/mzk01.prof \
+    --config src/main/resources/config-prod.properties --output ./data --date yesterday
+
+# Run the pipeline against a file already on disk (no download)
+java -jar build/libs/anakon-data-pipeline-2.0.jar run local \
+    --library mzk --base MZK01 --file ./data/mzk01all-z30.iso \
+    --config src/main/resources/config.properties --output ./data
+```
+
+Subcommands:
+- `run local` — process a `--file` already on disk.
+- `run remote` — download a generic `--url`, unpack, then process. Add `--skip-download` to reuse an
+  already-downloaded file.
+- `run remote aleph` — download from an Aleph server (set-based export) via the Aleph client.
+
+Date options for the remote runs:
+`-d/--date` (aliases `--from`, `--days-ago`) accepts `today`, `yesterday`, `N` (days ago), a weekday
+name, or `yyyy-MM-dd`. `-df/--format` controls how a relative date fills the `{}` url placeholder
+(default `yyyyMMdd`).
+
+### Single-stage commands
+
+```bash
+# Download + unpack an archive into a directory
+... download --url <URL> --output ./data/download
+
+# Split a large M21 file into chunks of N records
+... split --input ./data/file.iso --output ./data/split --records 5000
+
+# Map M21 → JSONL (ElasticSearch documents)
+... process --library mzk --base MZK01 --input ./data/split --output ./data/processed \
+    --control-fields FMT,SYS
+
+# Bulk-index JSONL into ElasticSearch
+... index --input ./data/processed --config src/main/resources/config.properties
+
+# Delete records listed in an id file
+... delete --input ./data/deleted-mzk01.sys --config src/main/resources/config.properties
+```
+
+`process`, `index`, and `delete` accept either a single file or a directory for `--input`.
+
+## Automation (Cron Job)
+
+To automate imports on a server, wrap the relevant `run` invocations in a script and schedule them
+with cron — e.g. a full sync every Monday and an incremental update on the other days. Use absolute
+paths to the jar, profiles, and config.
+
+## Testing
+
+```bash
+./gradlew test                                # JUnit 5; the 'integration' tag is excluded
+./gradlew test --tests '*RecordMapperTest'    # a single test class
+```
+
+Elasticsearch-backed tests (e.g. `IndexerTest`) use Testcontainers and are skipped automatically when
+Docker is not available.
