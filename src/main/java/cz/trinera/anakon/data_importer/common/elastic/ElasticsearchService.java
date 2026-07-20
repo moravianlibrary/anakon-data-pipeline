@@ -13,6 +13,7 @@ import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
+import org.apache.http.NoHttpResponseException;
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.conn.ssl.TrustAllStrategy;
 import org.apache.http.impl.client.BasicCredentialsProvider;
@@ -20,9 +21,12 @@ import org.apache.http.ssl.SSLContextBuilder;
 import org.elasticsearch.client.RestClient;
 
 import cz.trinera.anakon.data_importer.common.file.DataSize;
+import cz.trinera.anakon.data_importer.common.retry.Retrier;
 
 import javax.net.ssl.SSLContext;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,7 +37,12 @@ import static cz.trinera.anakon.data_importer.common.elastic.ElasticChangesCount
 @Slf4j
 public class ElasticsearchService implements AutoCloseable {
 
+    private static final int MAX_RETRIES = 3;
+    private static final long RETRY_BASE_DELAY_MS = 1_000;
+    private static final long MAX_RETRY_DELAY_MS = 30_000;
+
     private final long maxBulkSizeBytes;
+    private final Retrier retrier = new Retrier(MAX_RETRIES, RETRY_BASE_DELAY_MS, MAX_RETRY_DELAY_MS);
     private final Properties properties;
     private final RestClient restClient;
     private final ElasticsearchTransport transport;
@@ -131,11 +140,17 @@ public class ElasticsearchService implements AutoCloseable {
 
     private <T> ElasticDiff getElasticDiff(BulkRequestBuilder<T> requestBuilder, String indexName, List<T> batch) throws IOException {
         BulkRequest bulkRequest = requestBuilder.build(indexName, batch);
-        BulkResponse response = esClient.bulk(bulkRequest);
+        BulkResponse response = retrier.execute(() -> esClient.bulk(bulkRequest), this::isRetryable);
 
         ElasticDiff changes = changesCounter.calculateChange(response.items());
         log.debug("{} final changes detected.", changes);
         return changes;
+    }
+
+    private boolean isRetryable(IOException e) {
+        return e instanceof SocketTimeoutException
+                || e instanceof ConnectException
+                || e instanceof NoHttpResponseException;
     }
 
     @Override
