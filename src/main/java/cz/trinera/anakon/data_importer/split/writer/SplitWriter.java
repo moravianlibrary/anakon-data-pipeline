@@ -20,8 +20,6 @@ public class SplitWriter implements MarcRecordListener, AutoCloseable {
     public SplitWriter(int recordsPerFile, MarcWriterFactory writerFactory) {
         this.recordsPerFile = recordsPerFile;
         this.writerFactory = writerFactory;
-
-        rotateWriter();
     }
 
     @Override
@@ -33,7 +31,7 @@ public class SplitWriter implements MarcRecordListener, AutoCloseable {
 
     @Override
     public void record(MarcRecord record) {
-        if (recordsInCurrentFile >= recordsPerFile) {
+        if (currentWriter == null || recordsInCurrentFile >= recordsPerFile) {
             rotateWriter();
             recordsInCurrentFile = 0;
         }

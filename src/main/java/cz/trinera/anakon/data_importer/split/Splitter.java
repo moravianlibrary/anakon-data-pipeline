@@ -26,6 +26,8 @@ public class Splitter {
             throw new IllegalArgumentException("Input file must be a regular file");
         }
 
+        Files.createDirectories(outputDir);
+
         try (SplitWriter splittingListener = createSplitWriter(inputFile, outputDir, recordsPerFile);
              InputStream inputStream = Files.newInputStream(inputFile)) {
 

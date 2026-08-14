@@ -80,6 +80,24 @@ class RunLocalCommandTest {
         assertThat(processedPath).doesNotExist();
     }
 
+    @Test
+    void call_givenFileWithoutRecords_finishesWithoutError() throws IOException {
+        Path configFile = writeConfigFile(outputDir);
+        Path inputFile = Files.copy(Path.of("src/test/resources/marc/xml/no-records.xml"), inputDir.resolve("no-records.xml"));
+
+        CommandLine cmd = TestCommandFactory.create(RunCommand.class);
+        int exitCode = cmd.execute(
+                "--library", "opendata",
+                "--base", "AUT",
+                "--file", inputFile.toString(),
+                "--output", outputDir.toString(),
+                "--config", configFile.toString(),
+                "local"
+        );
+
+        assertThat(exitCode).isEqualTo(ExitCode.OK);
+    }
+
     private Path writeConfigFile(Path dir) throws IOException {
         Path configFile = dir.resolve("config.properties");
         Files.writeString(configFile, """

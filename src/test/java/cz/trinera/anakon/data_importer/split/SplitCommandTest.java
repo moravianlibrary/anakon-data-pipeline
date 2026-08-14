@@ -63,6 +63,38 @@ class SplitCommandTest {
     }
 
     @Test
+    void call_givenFileWithoutRecords_writesNoParts() throws IOException {
+        CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
+
+        int exitCode = cmd.execute(
+                "--input", "src/test/resources/marc/xml/no-records.xml",
+                "--output", tempOutputDir.toString(),
+                "--records", "2"
+        );
+
+        assertThat(exitCode).isEqualTo(ExitCode.OK);
+        assertThat(Files.list(tempOutputDir))
+                .as("an empty part file would be rejected by every parser downstream")
+                .isEmpty();
+    }
+
+    @Test
+    void call_givenRecordsWithoutLeader_writesNoParts() throws IOException {
+        CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
+
+        int exitCode = cmd.execute(
+                "--input", "src/test/resources/marc/xml/no-leader.xml",
+                "--output", tempOutputDir.toString(),
+                "--records", "2"
+        );
+
+        assertThat(exitCode).isEqualTo(ExitCode.OK);
+        assertThat(Files.list(tempOutputDir))
+                .as("records without a leader are skipped by the parser, leaving nothing to write")
+                .isEmpty();
+    }
+
+    @Test
     void call_givenFaultyBinaryFile_splitsCorrectly() throws IOException {
         CommandLine cmd = TestCommandFactory.create(SplitCommand.class);
 

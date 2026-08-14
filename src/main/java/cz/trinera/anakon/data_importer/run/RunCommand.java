@@ -134,11 +134,21 @@ public class RunCommand implements Runnable {
 
         log.info("[*] Processing {} parts", total);
 
+        if (total == 0) {
+            log.warn("[!] Nothing to process, the source file contained no records");
+        }
+
         for (int i = 0; i < splitFiles.length; i++) {
             File splitFile = splitFiles[i];
             Path splitFilePath = splitFile.toPath();
             Path processedFilePath = processedPath.resolve(splitFile.getName() + ".jsonl");
             String part = String.format("%" + partWidth + "d/%d", i + 1, total);
+
+            if (Files.size(splitFilePath) == 0) {
+                log.warn("[!] {}  skipped  {} is empty, it contains no records", part, splitFilePath.getFileName());
+                Files.deleteIfExists(splitFilePath);
+                continue;
+            }
 
             log.debug("[*] {}  process  {}", part, splitFilePath.getFileName());
             ProcessResult partResult = processor.processFile(splitFilePath, context);
