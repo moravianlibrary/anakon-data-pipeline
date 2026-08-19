@@ -15,16 +15,22 @@ import static picocli.CommandLine.*;
 
 @Slf4j
 @Command(name = "delete",
-        description = "Delete an id file from ElasticSearch.",
+        description = "Delete records listed by their 001 field from ElasticSearch.",
         mixinStandardHelpOptions = true)
 public class DeleteCommand implements Callable<Integer> {
 
-    @Option(names = {"-i", "--input"}, required = true, description = "Path to input file/dir")
+    @Option(names = {"-l", "--library"}, required = true, description = "Library the records belong to")
+    private String library;
+
+    @Option(names = {"-b", "--base"}, required = true, description = "Library base the records belong to")
+    private String base;
+
+    @Option(names = {"-i", "--input"}, required = true, description = "Path to a file/dir listing record 001 values, one per line")
     private Path inputPath;
 
     private Properties config;
 
-    @Option(names = {"-c", "--config"}, description = "Path to the config file")
+    @Option(names = {"-c", "--config"}, required = true, description = "Path to the config file")
     public void setConfig(Path path) throws IOException {
         config = new Properties();
         try (InputStream in = Files.newInputStream(path)) {
@@ -41,9 +47,9 @@ public class DeleteCommand implements Callable<Integer> {
         ElasticChangesCounter.ElasticDiff totalChanges;
 
         if (Files.isDirectory(inputPath)) {
-            totalChanges = deleter.deleteDirectory(inputPath, config);
+            totalChanges = deleter.deleteDirectory(inputPath, library, base, config);
         } else {
-            totalChanges = deleter.deleteFile(inputPath, config);
+            totalChanges = deleter.deleteFile(inputPath, library, base, config);
         }
 
         log.info("Total changes: {}", totalChanges);

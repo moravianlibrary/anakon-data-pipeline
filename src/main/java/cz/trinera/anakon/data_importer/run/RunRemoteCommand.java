@@ -34,20 +34,17 @@ public class RunRemoteCommand implements Callable<Integer> {
     @ParentCommand
     public RunCommand parent;
 
-    @Option(names = {"-u", "--url"}, required = true, description = "The target URL to download. Can contain '{}' to be replaced by the date.", scope = ScopeType.INHERIT)
+    @Option(names = {"-u", "--url"}, required = true, description = "For 'remote': URL of the archive to download, may contain '{}' to be replaced by the date. For 'remote aleph': the OAI server root, e.g. https://aleph.nkp.cz", scope = ScopeType.INHERIT)
     public String url;
 
     @Option(names = {"-d", "--date", "--from", "--days-ago"},
-            description = "Export date. Can be 'today', 'yesterday', 'N' (days ago), or 'yyyy-MM-dd'",
+            description = "Export date, substituted into the '{}' url placeholder. Can be 'today', 'yesterday', 'N' (days ago), a weekday name such as 'sunday' (the most recent one), or an exact 'dd-MM-yyyy'. Default: today",
             converter = FlexibleDateConverter.class)
     public LocalDate fromDate = LocalDate.now();
 
     @Option(names = {"-df", "--format"}, defaultValue = "yyyyMMdd",
-            description = "The date format to use if a relative date is provided. Default: ${DEFAULT-VALUE}")
+            description = "The date format used to fill the '{}' url placeholder. Default: ${DEFAULT-VALUE}")
     private String format;
-
-    @Option(names = {"--skip-download"}, defaultValue = "false", description = "Skip the download")
-    public boolean skipDownload;
 
     @Spec
     CommandSpec spec; // Injecting the CommandSpec allows us to throw proper Picocli validation errors
@@ -69,6 +66,8 @@ public class RunRemoteCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
+        parent.requireFile(spec);
+
         try (AutoCloseable ignored = parent.mdcContext()) {
             log.info("[*] Starting remote run for {}/{} (runId={})", parent.library, parent.base, parent.runId);
 
@@ -84,24 +83,22 @@ public class RunRemoteCommand implements Callable<Integer> {
             cleanDirectoriesBeforeRun(downloadDirectory, unpackDirectory, splitPath, processedPath);
 
             try {
-                if (!skipDownload) {
-                    log.info("[*] Downloading to: " + downloadDirectory);
-                    Path downloadedFile = downloader.downloadFile(URI.create(url), downloadDirectory);
+                log.info("[*] Downloading to: " + downloadDirectory);
+                Path downloadedFile = downloader.downloadFile(URI.create(url), downloadDirectory);
 
-                    if (Files.size(downloadedFile) == 0) {
-                        log.info("[*] Downloaded file is empty, nothing to process");
-                        return ExitCode.OK;
-                    }
-
-                    log.info("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
-                    ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
-                    unpacker.unpack(downloadedFile, unpackDirectory);
-
-                    Files.delete(downloadedFile);
-                    FileUtils.deleteAllExcept(unpackDirectory, parent.pathToFile, parent.pathToDeleteFile);
+                if (Files.size(downloadedFile) == 0) {
+                    log.info("[*] Downloaded file is empty, nothing to process");
+                    return ExitCode.OK;
                 }
 
-                parent.runInDirectory(unpackDirectory, splitPath, processedPath);
+                log.info("[*] Unpacking " + downloadedFile + " to: " + unpackDirectory);
+                ArchiveUnpacker unpacker = unpackers.resolveUnpacker(downloadedFile);
+                unpacker.unpack(downloadedFile, unpackDirectory);
+
+                Files.delete(downloadedFile);
+                FileUtils.deleteAllExcept(unpackDirectory, parent.pathToFile, parent.pathToDeleteFile);
+
+                parent.runInDirectory(unpackDirectory, unpackDirectory.resolve(parent.pathToFile), splitPath, processedPath);
             } finally {
                 cleanDirectoriesAfterRun(downloadDirectory, splitPath, processedPath);
             }

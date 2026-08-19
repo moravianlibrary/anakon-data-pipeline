@@ -26,7 +26,7 @@ public class IndexCommand implements Callable<Integer> {
 
     private Properties config;
 
-    @Option(names = {"-c", "--config"}, description = "Path to the config file")
+    @Option(names = {"-c", "--config"}, required = true, description = "Path to the config file")
     public void setConfig(Path path) throws IOException {
         config = new Properties();
         try (InputStream in = Files.newInputStream(path)) {

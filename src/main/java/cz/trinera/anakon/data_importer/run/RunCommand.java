@@ -21,6 +21,7 @@ import java.util.Set;
 
 import static cz.trinera.anakon.data_importer.common.elastic.ElasticChangesCounter.ElasticDiff;
 import static picocli.CommandLine.*;
+import static picocli.CommandLine.Model.CommandSpec;
 
 @Slf4j
 @Command(name = "run",
@@ -38,7 +39,7 @@ public class RunCommand implements Runnable {
     @Option(names = {"-b", "--base"}, required = true, description = "Library base code", scope = ScopeType.INHERIT)
     public String base;
 
-    @Option(names = {"-f", "--file"}, required = true, description = "Path to input file", scope = ScopeType.INHERIT)
+    @Option(names = {"-f", "--file"}, description = "Path to input file. Required by every mode except 'remote aleph', which harvests over OAI.", scope = ScopeType.INHERIT)
     public Path pathToFile;
 
     @Option(names = {"--delete-file"}, description = "Path to delete file", scope = ScopeType.INHERIT)
@@ -86,6 +87,12 @@ public class RunCommand implements Runnable {
         return outputPath.resolve(subdir).resolve(base + "-" + runId);
     }
 
+    public void requireFile(CommandSpec spec) {
+        if (pathToFile == null) {
+            throw new ParameterException(spec.commandLine(), "Missing required option: '--file=<pathToFile>'");
+        }
+    }
+
     /**
      * Tags every log line for the duration of this run with library/base/runId so that,
      * if two runs ever end up interleaved in the same log file, that's immediately visible.
@@ -101,9 +108,7 @@ public class RunCommand implements Runnable {
         };
     }
 
-    public void runInDirectory(Path inputDirectory, Path splitPath, Path processedPath) throws IOException {
-        Path inputFile = inputDirectory.resolve(pathToFile);
-
+    public void runInDirectory(Path inputDirectory, Path inputFile, Path splitPath, Path processedPath) throws IOException {
         if (Files.size(inputFile) == 0) {
             log.info("[*] Input file is empty, nothing to process");
             return;
@@ -118,7 +123,7 @@ public class RunCommand implements Runnable {
 
         if (pathToDeleteFile != null) {
             log.info("[*] Deleting " + inputDirectory.resolve(pathToDeleteFile) + " file from elastic");
-            ElasticDiff deleteChanges = deleter.deleteFile(inputDirectory.resolve(pathToDeleteFile), config);
+            ElasticDiff deleteChanges = deleter.deleteFile(inputDirectory.resolve(pathToDeleteFile), library, base, config);
             log.info("[+] Finished with changes: " + deleteChanges);
         } else {
             log.info("[*] Deleting from elastic skipped");

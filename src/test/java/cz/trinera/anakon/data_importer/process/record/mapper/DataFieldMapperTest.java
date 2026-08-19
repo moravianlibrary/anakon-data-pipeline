@@ -71,7 +71,7 @@ class DataFieldMapperTest {
                 .subfield("a", "Title :")
                 .subfield("b", "subtitle")
                 .build(), new Issues()).orElseThrow();
-        assertThat(result.allSubfields()).isEqualTo("Title :subtitle");
+        assertThat(result.allSubfields()).isEqualTo("Title : subtitle");
     }
 
     @Test

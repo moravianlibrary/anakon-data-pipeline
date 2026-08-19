@@ -69,20 +69,22 @@ public class AnakonCli implements Runnable {
 
     private static String buildCommandTree(Help help) {
         StringBuilder sb = new StringBuilder();
+        appendSubcommands(sb, help.commandSpec().subcommands(), 0);
+        return sb.toString();
+    }
 
-        for (Map.Entry<String, CommandLine> entry : help.commandSpec().subcommands().entrySet()) {
+    /** Renders the subcommand tree to full depth, indenting and narrowing the name column per level. */
+    private static void appendSubcommands(StringBuilder sb, Map<String, CommandLine> subcommands, int depth) {
+        String indent = "  ".repeat(depth + 1);
+        int nameWidth = Math.max(2, 10 - depth * 2);
+
+        for (Map.Entry<String, CommandLine> entry : subcommands.entrySet()) {
             String cmdName = entry.getKey();
             String cmdDesc = getSafeDescription(entry.getValue());
-            sb.append(String.format("  %-10s %s\n", cmdName, cmdDesc));
+            sb.append(String.format("%s%-" + nameWidth + "s %s\n", indent, cmdName, cmdDesc));
 
-            Map<String, CommandLine> subSubCmds = entry.getValue().getSubcommands();
-            for (Map.Entry<String, CommandLine> subEntry : subSubCmds.entrySet()) {
-                String subName = subEntry.getKey();
-                String subDesc = getSafeDescription(subEntry.getValue());
-                sb.append(String.format("    %-8s %s\n", subName, subDesc));
-            }
+            appendSubcommands(sb, entry.getValue().getSubcommands(), depth + 1);
         }
-        return sb.toString();
     }
 
     private static String getSafeDescription(CommandLine cmd) {

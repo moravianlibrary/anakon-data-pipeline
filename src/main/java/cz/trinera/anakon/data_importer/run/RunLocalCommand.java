@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.concurrent.Callable;
 
 import static picocli.CommandLine.*;
+import static picocli.CommandLine.Model.CommandSpec;
 
 @Slf4j
 @Command(name = "local",
@@ -18,8 +19,13 @@ public class RunLocalCommand implements Callable<Integer> {
     @ParentCommand
     public RunCommand parent;
 
+    @Spec
+    CommandSpec spec;
+
     @Override
     public Integer call() throws Exception {
+        parent.requireFile(spec);
+
         try (AutoCloseable ignored = parent.mdcContext()) {
             log.info("[*] Starting local run for {}/{} (runId={})", parent.library, parent.base, parent.runId);
 
@@ -27,8 +33,10 @@ public class RunLocalCommand implements Callable<Integer> {
             Path processedPath = parent.scopedPath("processed");
             cleanDirectoriesBeforeRun(splitPath, processedPath);
 
+            Path inputFile = parent.pathToFile.toAbsolutePath().normalize();
+
             try {
-                parent.runInDirectory(parent.pathToFile.getParent(), splitPath, processedPath);
+                parent.runInDirectory(inputFile.getParent(), inputFile, splitPath, processedPath);
             } finally {
                 cleanDirectoriesAfterRun(splitPath, processedPath);
             }

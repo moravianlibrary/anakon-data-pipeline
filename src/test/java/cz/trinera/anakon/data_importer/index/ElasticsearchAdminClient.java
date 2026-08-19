@@ -26,7 +26,7 @@ public class ElasticsearchAdminClient implements AutoCloseable {
     }
 
     @SuppressWarnings("unchecked")
-    Map<String, Object> getDocumentSource(String index, String id) throws IOException {
+    public Map<String, Object> getDocumentSource(String index, String id) throws IOException {
         Request request = new Request("GET", "/" + index + "/_doc/" + id);
         String body = EntityUtils.toString(restClient.performRequest(request).getEntity());
         Map<String, Object> parsed = objectMapper.readValue(body, new TypeReference<>() {});

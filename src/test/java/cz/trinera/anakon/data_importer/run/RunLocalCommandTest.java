@@ -81,6 +81,27 @@ class RunLocalCommandTest {
     }
 
     @Test
+    void call_givenRelativeFilePath_resolvesItAgainstTheWorkingDirectory() throws IOException {
+        Path configFile = writeConfigFile(outputDir);
+        Path inputFile = Files.copy(Path.of("src/test/resources/marc/xml/aut_ch.xml"), inputDir.resolve("aut_ch.xml"));
+        Path relativeInput = Path.of("").toAbsolutePath().relativize(inputFile);
+
+        CommandLine cmd = TestCommandFactory.create(RunCommand.class);
+        int exitCode = cmd.execute(
+                "--library", "opendata",
+                "--base", "AUT",
+                "--file", relativeInput.toString(),
+                "--output", outputDir.toString(),
+                "--config", configFile.toString(),
+                "local"
+        );
+
+        assertThat(relativeInput.isAbsolute()).isFalse();
+        assertThat(exitCode).isEqualTo(ExitCode.OK);
+        assertThat(inputFile).doesNotExist();
+    }
+
+    @Test
     void call_givenFileWithoutRecords_finishesWithoutError() throws IOException {
         Path configFile = writeConfigFile(outputDir);
         Path inputFile = Files.copy(Path.of("src/test/resources/marc/xml/no-records.xml"), inputDir.resolve("no-records.xml"));

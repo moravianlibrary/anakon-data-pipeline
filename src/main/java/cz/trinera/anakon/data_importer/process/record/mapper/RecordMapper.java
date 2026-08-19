@@ -2,6 +2,7 @@ package cz.trinera.anakon.data_importer.process.record.mapper;
 
 import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
+import cz.trinera.anakon.data_importer.common.elastic.DocumentId;
 import cz.trinera.anakon.data_importer.process.ProcessContext;
 import cz.trinera.anakon.data_importer.process.record.domain.Metadata;
 import cz.trinera.anakon.data_importer.process.record.domain.Record;
@@ -62,12 +63,12 @@ public class RecordMapper {
         MarcField idField = marcRecord.getFirst("001");
 
         if (idField != null) {
-            return context.library() + ":" + context.base() + ":" + idField.getValue();
+            return DocumentId.of(context.library(), context.base(), idField.getValue());
         }
 
         String part = parseSplitPart(context.sourceFile());
         String hash = hashFromFields(marcRecord);
-        return context.library() + ":" + context.base() + ":" + part + ":" + hash;
+        return DocumentId.of(context.library(), context.base(), part + ":" + hash);
     }
 
     private String parseSplitPart(Path sourceFile) {

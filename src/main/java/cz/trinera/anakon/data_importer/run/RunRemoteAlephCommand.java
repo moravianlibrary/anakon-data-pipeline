@@ -29,7 +29,7 @@ public class RunRemoteAlephCommand implements Callable<Integer> {
     public RunRemoteCommand parent;
 
     @Option(names = {"-d", "--date", "--from", "--days-ago"},
-            description = "Export date. Can be 'today', 'yesterday', 'N' (days ago), or 'yyyy-MM-dd'",
+            description = "Harvest records changed since this date (the OAI 'from' parameter). Can be 'today', 'yesterday', 'N' (days ago), a weekday name such as 'sunday' (the most recent one), or an exact 'dd-MM-yyyy'. Default: today",
             converter = FlexibleDateConverter.class)
     LocalDate fromDate = LocalDate.now();
 

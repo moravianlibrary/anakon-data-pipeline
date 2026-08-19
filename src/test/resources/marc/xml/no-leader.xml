@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collection xmlns="http://www.loc.gov/MARC21/slim">
+  <record>
+    <controlfield tag="001">000000001</controlfield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Record the parser skips, it has no leader</subfield>
+    </datafield>
+  </record>
+</collection>

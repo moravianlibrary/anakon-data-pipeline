@@ -14,14 +14,14 @@ import static picocli.CommandLine.*;
 
 @Slf4j
 @Command(name = "download",
-        description = "Download form server.",
+        description = "Download an archive from a server and unpack it.",
         mixinStandardHelpOptions = true)
 public class DownloadCommand implements Callable<Integer> {
 
-    @Option(names = {"-u", "--url"}, required = true, description = "Url to download")
+    @Option(names = {"-u", "--url"}, required = true, description = "Url of the archive to download (gzip, tar or zip)")
     private URI url;
 
-    @Option(names = {"-o", "--output"}, required = true, description = "Directory for output")
+    @Option(names = {"-o", "--output"}, required = true, description = "Directory the archive is downloaded and unpacked into")
     private Path outputDir;
 
     @Inject
