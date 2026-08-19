@@ -14,7 +14,7 @@ full synchronizations across multiple library profiles.
 - **Control fields** - tags `001`–`009`, each holding one plain string. `001` is the record's control
   number.
 - **Data fields** - tags `010` and up, each holding two **indicators** and any number of
-  **subfields** keyed by a letter or digit.
+  **subfields** keyed by a letter or number.
 - **OAI-PMH** - a protocol for harvesting metadata records from a server in batches.
 
 ## Prerequisites
